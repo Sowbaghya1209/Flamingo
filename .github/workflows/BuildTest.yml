@@ -31,12 +31,11 @@ jobs:
           mysql -e "CREATE DATABASE IF NOT EXISTS $DB_DATABASE;" -u$DB_USER -p$DB_PASSWORD
 
       # Step 3: Set up JDK 21
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
+      - name: Set up archived Oracle JDK 23'
+        uses: oracle-actions/setup-java@v1
         with:
-          java-version: '21'
-          distribution: 'temurin'
-          cache: maven
+          website: oracle.com
+          release: 23
 
       # Step 4: Wait for MySQL to start
       - name: Wait for MySQL to start

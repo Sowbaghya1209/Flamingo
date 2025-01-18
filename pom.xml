@@ -35,10 +35,10 @@
 		</developer>
 	</developers>
 	<scm>
-		<connection>scm:git:git://github.com/Bz-Analytics/RatlsBackend.git</connection>
-		<developerConnection>scm:git:ssh://git@github.com/Bz-Analytics/RatlsBackend.git</developerConnection>
+		<connection>scm:git:git://github.com/Bz-Analytics/FlamingoBackend.git</connection>
+		<developerConnection>scm:git:ssh://git@github.com/Bz-Analytics/FlamingoBackend.git</developerConnection>
 		<tag>HEAD</tag>
-		<url>https://github.com/Bz-Analytics/RatlsBackend</url>
+		<url>https://github.com/Bz-Analytics/FlamingoBackend</url>
 	</scm>
 	<properties>
 		<java.version>23</java.version>
