@@ -6,25 +6,39 @@
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<version>3.4.1</version>
-		<relativePath/> <!-- lookup parent from repository -->
+		<relativePath/>
 	</parent>
 	<groupId>ai.bzanalytics.logistics</groupId>
 	<artifactId>flamingo</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>Flamingo</name>
 	<description>BzLogistics Flamingo</description>
-	<url/>
 	<licenses>
-		<license/>
+		<license>
+			<name>Apache License, Version 2.0</name>
+			<url>http://www.apache.org/licenses/LICENSE-2.0</url>
+			<distribution>repo</distribution>
+		</license>
 	</licenses>
 	<developers>
-		<developer/>
+		<developer>
+			<id>Bz-001</id>
+			<name>Rejinsha Shahudeen</name>
+			<email>Rejinsha.s@bzanalytics.ai</email>
+			<organization>BzAnalytics</organization>
+		</developer>
+		<developer>
+			<id>Bz-002</id>
+			<name>Sowbaghya P</name>
+			<email>sowbaghya.p@bzanalytics.ai</email>
+			<organization>BzAnalytics</organization>
+		</developer>
 	</developers>
 	<scm>
-		<connection/>
-		<developerConnection/>
-		<tag/>
-		<url/>
+		<connection>scm:git:git://github.com/Bz-Analytics/RatlsBackend.git</connection>
+		<developerConnection>scm:git:ssh://git@github.com/Bz-Analytics/RatlsBackend.git</developerConnection>
+		<tag>HEAD</tag>
+		<url>https://github.com/Bz-Analytics/RatlsBackend</url>
 	</scm>
 	<properties>
 		<java.version>23</java.version>
@@ -34,11 +48,14 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-web</artifactId>
 		</dependency>
-
 		<dependency>
 			<groupId>com.mysql</groupId>
 			<artifactId>mysql-connector-j</artifactId>
 			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
