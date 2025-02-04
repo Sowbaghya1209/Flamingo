@@ -1,0 +1,18 @@
+package ai.bzanalytics.logistics.flamingo.service;
+
+import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
+import ai.bzanalytics.logistics.flamingo.model.Container;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface ContainerService {
+
+	public String addContainer(ContainerDTO containerDTO);
+
+	public List<ContainerDTO> getAllContainers();
+
+	public Optional<ContainerDTO> getContainerById(String id);
+
+}
