@@ -7,6 +7,7 @@ WORKDIR /app
 # Copy the Maven project files
 COPY pom.xml ./
 COPY src ./src
+COPY .env ./
 
 # Run Maven build to download dependencies and package the application
 RUN mvn clean package -DskipTests
