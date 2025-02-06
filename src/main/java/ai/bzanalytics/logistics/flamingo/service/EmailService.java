@@ -19,4 +19,20 @@ public class EmailService {
 		emailSender.send(message);
 	}
 
+	public void sendPasswordEmail(String toEmail, String password) {
+		try {
+			SimpleMailMessage message = new SimpleMailMessage();
+			message.setTo(toEmail);
+			message.setSubject("Your Auto-Generated Password");
+			message.setText("Dear User,\n\nYour new password is: " + password
+					+ "\n\nPlease change it after logging in for security reasons.");
+
+			emailSender.send(message);
+			System.out.println("Email sent successfully to: " + toEmail);
+		}
+		catch (Exception e) {
+			System.out.println("Error sending email: " + e.getMessage());
+		}
+	}
+
 }

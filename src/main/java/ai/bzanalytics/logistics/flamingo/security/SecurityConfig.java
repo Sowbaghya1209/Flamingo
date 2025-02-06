@@ -26,7 +26,8 @@ public class SecurityConfig {
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		http.csrf(AbstractHttpConfigurer::disable)
-			.authorizeHttpRequests(request -> request.requestMatchers("/api/account/**", "/api/**", "/api/admin/**")
+			.authorizeHttpRequests(request -> request
+				.requestMatchers("/api/**", "/swagger-ui/index.html", "/api-docs", "/actuator/health")
 				.permitAll() // Allow unauthenticated access to login/register
 				.anyRequest()
 				.authenticated()) // Require authentication for any other requests

@@ -27,10 +27,7 @@ public class GateOutImpl implements GateOutService {
 		if (optionalContainer.isEmpty()) {
 			return "Error: Container not found!";
 		}
-
 		Container container = optionalContainer.get();
-
-		// Use the builder pattern to create a new GateOut object
 		GateOut gateOut = GateOut.builder()
 			.container(container)
 			.vesselName(gateOutDTO.getVesselName())
