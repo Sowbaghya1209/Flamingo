@@ -28,9 +28,9 @@ public class SecurityConfig {
 		http.csrf(AbstractHttpConfigurer::disable)
 			.authorizeHttpRequests(request -> request
 				.requestMatchers("/api/**", "/swagger-ui/index.html", "/api-docs", "/actuator/health")
-				.permitAll() // Allow unauthenticated access to login/register
+				.permitAll()
 				.anyRequest()
-				.authenticated()) // Require authentication for any other requests
+				.authenticated())
 			.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 		return http.build();
 	}
