@@ -12,7 +12,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
-
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
@@ -37,7 +36,6 @@ public class JwtAuthenticationFilter implements Filter {
 		if (token != null && jwtUtil.verifyJwtToken(token) != null) {
 			String email = jwtUtil.verifyJwtToken(token).getSubject();
 			List<String> roles = Arrays.asList("USER", "ADMIN");
-			// Retrieve user details and set authentication context
 			var user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));
 			CustomUserDetails customUserDetails = new CustomUserDetails(user.getUserId(), user.getEmail(),
 					user.getPassword(), user.getStatus().getName(), roles);
@@ -49,13 +47,11 @@ public class JwtAuthenticationFilter implements Filter {
 
 		chain.doFilter(request, response);
 	}
-
-	// Extract token from Authorization header
 	private String extractToken(HttpServletRequest request) {
 		String bearerToken = request.getHeader("Authorization");
 
 		if (bearerToken != null && bearerToken.startsWith("Bearer ")) {
-			return bearerToken.substring(7); // Return the token part after "Bearer "
+			return bearerToken.substring(7);
 		}
 		return null;
 	}
