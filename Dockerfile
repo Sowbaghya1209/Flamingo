@@ -1,28 +1,30 @@
-# Use an official Maven image as the base image
+# Stage 1: Build the application
 FROM maven:3.9.9-eclipse-temurin-23 AS builder
 
-# Set the working directory inside the container
 WORKDIR /app
 
-# Copy the Maven project files
+# Copy only necessary files to leverage Docker caching
 COPY pom.xml ./
-COPY src ./src
-COPY .env ./
+RUN mvn dependency:go-offline  # Pre-download dependencies
 
-# Run Maven build to download dependencies and package the application
+# Copy the project files
+COPY src ./src
+COPY .env .env
+
+# Build the application (skipping tests for faster builds)
 RUN mvn clean package -DskipTests
 
-# Stage 2: Final image for running the application
+# Stage 2: Create the final runtime image
 FROM eclipse-temurin:23-jdk
 
-# Set the working directory inside the container
 WORKDIR /app
 
-# Copy the packaged application from the builder stage
+# Copy the built JAR from the builder stage
 COPY --from=builder /app/target/*.jar app.jar
+COPY --from=builder /app/.env .env
 
-# Expose the application port
+# Expose application port
 EXPOSE 8080
 
-# Set the entry point for running the application
+# Run the application with explicit .env loading
 ENTRYPOINT ["java", "-jar", "app.jar"]
