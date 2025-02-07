@@ -9,6 +9,7 @@ import ai.bzanalytics.logistics.flamingo.model.ContainerMoveType;
 import ai.bzanalytics.logistics.flamingo.repo.ContainerDamageTypeRepository;
 import ai.bzanalytics.logistics.flamingo.repo.ContainerGradeRepository;
 import ai.bzanalytics.logistics.flamingo.repo.ContainerMoveTypeRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -17,15 +18,13 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
-public class ContainerSettingServiceImpl implements ContainerSettingsService {
+@RequiredArgsConstructor
+public class ContainerSettingsServiceImpl implements ContainerSettingsService {
 
-	@Autowired
 	private ContainerGradeRepository containerGradeRepository;
 
-	@Autowired
 	private ContainerDamageTypeRepository containerDamageTypeRepository;
 
-	@Autowired
 	private ContainerMoveTypeRepository containerMoveTypeRepository;
 
 	public List<ContainerGradeDTO> getAllContainerGrades() {

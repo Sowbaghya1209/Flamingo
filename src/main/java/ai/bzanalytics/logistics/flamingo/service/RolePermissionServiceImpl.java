@@ -3,15 +3,16 @@ package ai.bzanalytics.logistics.flamingo.service;
 import ai.bzanalytics.logistics.flamingo.dto.RolePermissionDTO;
 import ai.bzanalytics.logistics.flamingo.model.RolePermission;
 import ai.bzanalytics.logistics.flamingo.repo.RoleRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
 @Service
-public class RoleServiceImpl implements RolePermissionService {
+@RequiredArgsConstructor
+public class RolePermissionServiceImpl implements RolePermissionService {
 
-	@Autowired
 	private RoleRepository roleRepository;
 
 	public void assignPermissionsToRole(Long roleId, RolePermissionDTO rolePermissionsDTO) {

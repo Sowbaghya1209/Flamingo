@@ -4,6 +4,7 @@ import ai.bzanalytics.logistics.flamingo.dto.ContainerStatusDTO;
 import ai.bzanalytics.logistics.flamingo.model.ConstructionSize;
 import ai.bzanalytics.logistics.flamingo.model.ContainerStatus;
 import ai.bzanalytics.logistics.flamingo.repo.ContainerStatusRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -12,9 +13,9 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class ContainerStatusServiceImpl implements ContainerStatusService {
 
-	@Autowired
 	private ContainerStatusRepository containerStatusRepository;
 
 	public void storeContainerStatus(String statuses) {

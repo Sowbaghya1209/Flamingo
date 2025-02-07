@@ -27,7 +27,7 @@ public class SecurityConfig {
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		http.csrf(AbstractHttpConfigurer::disable)
 			.authorizeHttpRequests(request -> request
-				.requestMatchers("/api/**", "/swagger-ui/index.html", "/api-docs", "/actuator/health")
+				.requestMatchers("/api/**", "/swagger-ui/**", "/api-docs/**", "/actuator/health")
 				.permitAll()
 				.anyRequest()
 				.authenticated())

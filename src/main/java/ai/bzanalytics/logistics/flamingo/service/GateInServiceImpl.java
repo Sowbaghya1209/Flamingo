@@ -5,16 +5,16 @@ import ai.bzanalytics.logistics.flamingo.model.Container;
 import ai.bzanalytics.logistics.flamingo.model.GateIn;
 import ai.bzanalytics.logistics.flamingo.repo.ContainerRepository;
 import ai.bzanalytics.logistics.flamingo.repo.GateInRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class GateInServiceImpl implements GateInService {
 
-	@Autowired
 	private GateInRepository gateInRepository;
 
-	@Autowired
 	private ContainerRepository containerRepository;
 
 	public void saveGateIn(GateInDTO gateInDTO) {

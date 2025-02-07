@@ -3,7 +3,7 @@ package ai.bzanalytics.logistics.flamingo.service;
 import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
 import ai.bzanalytics.logistics.flamingo.model.*;
 import ai.bzanalytics.logistics.flamingo.repo.*;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -11,24 +11,19 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
-public class ContainerServiceIml implements ContainerService {
+@RequiredArgsConstructor
+public class ContainerServiceImpl implements ContainerService {
 
-	@Autowired
 	private ContainerGradeRepository gradeRepository;
 
-	@Autowired
 	private ConstructionSizeRepository sizeRepository;
 
-	@Autowired
 	private ConstructionMaterialRepository constructionMaterialRepository;
 
-	@Autowired
 	private ContainerStatusRepository statusRepository;
 
-	@Autowired
 	private ContainerDamageTypeRepository damageTypeRepository;
 
-	@Autowired
 	private ContainerRepository containerRepository;
 
 	public String addContainer(ContainerDTO containerDTO) {

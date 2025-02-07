@@ -6,15 +6,16 @@ import ai.bzanalytics.logistics.flamingo.model.OrganizationDetails;
 import ai.bzanalytics.logistics.flamingo.model.UserAccount;
 import ai.bzanalytics.logistics.flamingo.model.UserInfo;
 import ai.bzanalytics.logistics.flamingo.repo.UserRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
 @Service
-public class EditOrganizationDetailsImpl implements EditOrganizationDetailService {
+@RequiredArgsConstructor
+public class EditOrganizationDetailServiceImpl implements EditOrganizationDetailService {
 
-	@Autowired
 	private UserRepository repository;
 
 	@Override

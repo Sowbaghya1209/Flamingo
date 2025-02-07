@@ -4,6 +4,7 @@ import ai.bzanalytics.logistics.flamingo.dto.TrailerMovementDTO;
 import ai.bzanalytics.logistics.flamingo.model.ContainerStatus;
 import ai.bzanalytics.logistics.flamingo.model.TrailerMovement;
 import ai.bzanalytics.logistics.flamingo.repo.TrailerMovementRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -12,9 +13,9 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class TrailerMovementServiceImpl implements TrailerMovementService {
 
-	@Autowired
 	private TrailerMovementRepository trailerMovementRepository;
 
 	public void storeTrailerMovement(String trailerMovements) {

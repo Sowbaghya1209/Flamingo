@@ -4,12 +4,8 @@ import java.util.regex.Pattern;
 
 public class PasswordValidator {
 
-	private static final String PASSWORD_PATTERN = "^(?=.*[0-9])" + // At least one digit
-			"(?=.*[a-z])" + // At least one lowercase letter
-			"(?=.*[A-Z])" + // At least one uppercase letter
-			"(?=.*[@#$%^&+=!])" + // At least one special character
-			"(?=.{8,20})" + // Length between 8 and 20
-			".*$";
+	private static final String PASSWORD_PATTERN = "^(?=.*[0-9])" + "(?=.*[a-z])" + "(?=.*[A-Z])" + "(?=.*[@#$%^&+=!])"
+			+ "(?=.{8,20})" + ".*$";
 
 	private static final Pattern pattern = Pattern.compile(PASSWORD_PATTERN);
 

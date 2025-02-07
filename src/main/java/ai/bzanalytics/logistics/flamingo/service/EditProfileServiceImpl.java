@@ -5,15 +5,16 @@ import ai.bzanalytics.logistics.flamingo.dto.UserDetails;
 import ai.bzanalytics.logistics.flamingo.model.UserAccount;
 import ai.bzanalytics.logistics.flamingo.model.UserInfo;
 import ai.bzanalytics.logistics.flamingo.repo.UserRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
 @Service
-public class EditProfileImpl implements EditProfileService {
+@RequiredArgsConstructor
+public class EditProfileServiceImpl implements EditProfileService {
 
-	@Autowired
 	private UserRepository repository;
 
 	@Override

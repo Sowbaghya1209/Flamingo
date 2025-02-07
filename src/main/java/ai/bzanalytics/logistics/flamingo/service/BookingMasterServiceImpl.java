@@ -9,6 +9,7 @@ import ai.bzanalytics.logistics.flamingo.model.ContainerDetail;
 import ai.bzanalytics.logistics.flamingo.repo.BookingMasterRepository;
 import ai.bzanalytics.logistics.flamingo.repo.ConstructionSizeRepository;
 import ai.bzanalytics.logistics.flamingo.repo.ContainerDetailsRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -18,15 +19,13 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
-public class BookingServiceImpl implements BookingMasterService {
+@RequiredArgsConstructor
+public class BookingMasterServiceImpl implements BookingMasterService {
 
-	@Autowired
 	private BookingMasterRepository bookingMasterRepository;
 
-	@Autowired
 	private ContainerDetailsRepository containerDetailsRepository;
 
-	@Autowired
 	private ConstructionSizeRepository constructionSizeRepository;
 
 	@Override

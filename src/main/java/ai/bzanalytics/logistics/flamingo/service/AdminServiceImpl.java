@@ -20,22 +20,16 @@ import java.util.Optional;
 @Service
 public class AdminServiceImpl implements AdminService {
 
-	@Autowired
 	private UserRepository userRepository;
 
-	@Autowired
 	private StatusRepository statusRepository;
 
-	@Autowired
 	private RoleRepository rolePermissionRepository;
 
-	@Autowired
 	private EmailService emailService;
 
 	public String createUser(AdminDTO details) {
 		Optional<UserAccount> optionalUser = userRepository.findByEmail(details.getEmail());
-		// UserAccount existingUser = optionalUser.orElseThrow(() -> new
-		// RuntimeException("User not found"));
 		if (optionalUser.isPresent()) {
 			return "Error: Email already exists!";
 		}

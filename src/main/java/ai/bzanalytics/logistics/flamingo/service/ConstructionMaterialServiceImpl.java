@@ -4,6 +4,7 @@ import ai.bzanalytics.logistics.flamingo.dto.ConstructionMaterialsDTO;
 import ai.bzanalytics.logistics.flamingo.model.ConstructionMaterials;
 import ai.bzanalytics.logistics.flamingo.model.OneTimePassword;
 import ai.bzanalytics.logistics.flamingo.repo.ConstructionMaterialRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -13,9 +14,9 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class ConstructionMaterialServiceImpl implements ConstructionMaterialService {
 
-	@Autowired
 	private ConstructionMaterialRepository constructionMaterialRepository;
 
 	public void storeConstructionMaterials(String materials) {

@@ -1,20 +1,20 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
 import ai.bzanalytics.logistics.flamingo.dto.BillingInfoDTO;
-import ai.bzanalytics.logistics.flamingo.dto.UserDetails;
 import ai.bzanalytics.logistics.flamingo.model.BillingAddressInfo;
 import ai.bzanalytics.logistics.flamingo.model.BillingInfo;
 import ai.bzanalytics.logistics.flamingo.model.UserAccount;
 import ai.bzanalytics.logistics.flamingo.repo.UserRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
 @Service
-public class EditBillingImpl implements EditBillingService {
+@RequiredArgsConstructor
+public class EditBillingServiceImpl implements EditBillingService {
 
-	@Autowired
 	private UserRepository userRepository;
 
 	public String updateBillingInfo(String email, BillingInfoDTO billingInfoDTO) {

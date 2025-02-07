@@ -6,6 +6,7 @@ import ai.bzanalytics.logistics.flamingo.model.UserAccount;
 import ai.bzanalytics.logistics.flamingo.repo.OneTimePasswordRepository;
 import ai.bzanalytics.logistics.flamingo.repo.StatusRepository;
 import ai.bzanalytics.logistics.flamingo.repo.UserRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -13,15 +14,13 @@ import java.sql.Timestamp;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class OneTimePasswordServiceImpl implements OneTimePasswordService {
 
-	@Autowired
 	private OneTimePasswordRepository oneTimePasswordRepository;
 
-	@Autowired
 	private UserRepository userRepository;
 
-	@Autowired
 	private StatusRepository statusRepository;
 
 	@Override

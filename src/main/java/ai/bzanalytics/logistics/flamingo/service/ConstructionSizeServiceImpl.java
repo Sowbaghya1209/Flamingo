@@ -4,6 +4,7 @@ import ai.bzanalytics.logistics.flamingo.dto.ConstructionSizeDTO;
 import ai.bzanalytics.logistics.flamingo.model.ConstructionMaterials;
 import ai.bzanalytics.logistics.flamingo.model.ConstructionSize;
 import ai.bzanalytics.logistics.flamingo.repo.ConstructionSizeRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -12,9 +13,9 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class ConstructionSizeServiceImpl implements ConstructionSizeService {
 
-	@Autowired
 	private ConstructionSizeRepository constructionSizeRepository;
 
 	public void saveConstructionSize(String sizes) {

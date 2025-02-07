@@ -47,6 +47,7 @@ public class JwtAuthenticationFilter implements Filter {
 
 		chain.doFilter(request, response);
 	}
+
 	private String extractToken(HttpServletRequest request) {
 		String bearerToken = request.getHeader("Authorization");
 

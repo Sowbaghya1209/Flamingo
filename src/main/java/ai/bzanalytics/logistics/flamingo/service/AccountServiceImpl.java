@@ -6,6 +6,7 @@ import ai.bzanalytics.logistics.flamingo.model.*;
 import ai.bzanalytics.logistics.flamingo.repo.StatusRepository;
 import ai.bzanalytics.logistics.flamingo.repo.UserRepository;
 import ai.bzanalytics.logistics.flamingo.utils.JwtUtil;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -14,18 +15,15 @@ import java.util.Optional;
 import java.util.Random;
 
 @Service
+@RequiredArgsConstructor
 public class AccountServiceImpl implements AccountService {
 
-	@Autowired
 	private UserRepository repository;
 
-	@Autowired
 	private EmailService emailService;
 
-	@Autowired
 	private OneTimePasswordService oneTimePasswordService;
 
-	@Autowired
 	private StatusRepository statusRepository;
 
 	private String generatedOtp;
@@ -97,7 +95,6 @@ public class AccountServiceImpl implements AccountService {
 	}
 
 	public UserInfo setUserDetailsInfo(UserDetails userDetails) {
-		// Create and set UserInfo object
 		UserInfo userInfo = new UserInfo();
 		userInfo.setFirstName(userDetails.getFirstName());
 		userInfo.setLastName(userDetails.getLastName());

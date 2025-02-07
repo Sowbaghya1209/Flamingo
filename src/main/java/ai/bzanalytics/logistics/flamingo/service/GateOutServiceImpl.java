@@ -1,23 +1,22 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
-import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
 import ai.bzanalytics.logistics.flamingo.dto.GateOutDTO;
 import ai.bzanalytics.logistics.flamingo.model.Container;
 import ai.bzanalytics.logistics.flamingo.model.GateOut;
 import ai.bzanalytics.logistics.flamingo.repo.ContainerRepository;
 import ai.bzanalytics.logistics.flamingo.repo.GateOutRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
 @Service
-public class GateOutImpl implements GateOutService {
+@RequiredArgsConstructor
+public class GateOutServiceImpl implements GateOutService {
 
-	@Autowired
 	private ContainerRepository containerRepository;
 
-	@Autowired
 	private GateOutRepository gateOutRepository;
 
 	public String saveGateOutData(GateOutDTO gateOutDTO) {
