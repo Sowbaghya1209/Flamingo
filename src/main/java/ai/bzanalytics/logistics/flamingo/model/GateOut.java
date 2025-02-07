@@ -21,7 +21,7 @@ public class GateOut {
 	private Long id; // Primary key for GateOut
 
 	@ManyToOne
-	@JoinColumn(name = "container_id", referencedColumnName = "containerId")
+	@JoinColumn(name = "container_id")
 	private Container container;
 
 	private String vesselName;
