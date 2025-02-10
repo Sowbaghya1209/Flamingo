@@ -2,14 +2,14 @@ package ai.bzanalytics.logistics.flamingo.controller;
 
 import ai.bzanalytics.logistics.flamingo.dto.OrganizationDetailsDTO;
 import ai.bzanalytics.logistics.flamingo.service.EditOrganizationDetailService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/user")
+@RequiredArgsConstructor
 public class EditOrganizationDetailsController {
 
-	@Autowired
 	private EditOrganizationDetailService editOrganizationDetailService;
 
 	// Endpoint to update organization details

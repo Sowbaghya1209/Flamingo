@@ -12,6 +12,7 @@ import ai.bzanalytics.logistics.flamingo.service.ConstructionMaterialService;
 import ai.bzanalytics.logistics.flamingo.service.ConstructionSizeService;
 import ai.bzanalytics.logistics.flamingo.service.ContainerStatusService;
 import ai.bzanalytics.logistics.flamingo.service.TrailerMovementService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,18 +20,15 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api")
+@RequiredArgsConstructor
 public class ContainerController {
 
-	@Autowired
 	private TrailerMovementService trailerMovementService;
 
-	@Autowired
 	private ConstructionMaterialService constructionMaterialsService;
 
-	@Autowired
 	private ContainerStatusService containerStatusService;
 
-	@Autowired
 	private ConstructionSizeService constructionSizeService;
 
 	@PostMapping("/storeTrailerMovement")

@@ -26,11 +26,11 @@ public class SecurityConfig {
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		http.csrf(AbstractHttpConfigurer::disable)
-			.authorizeHttpRequests(request -> request
-				.requestMatchers("/api/**", "/swagger-ui/**", "/api-docs/**", "/actuator/health")
-				.permitAll()
-				.anyRequest()
-				.authenticated())
+			.authorizeHttpRequests(
+					request -> request.requestMatchers("/api/**", "/swagger-ui/**", "/api-docs/**", "/actuator/health")
+						.permitAll()
+						.anyRequest()
+						.authenticated())
 			.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 		return http.build();
 	}

@@ -1,17 +1,15 @@
 package ai.bzanalytics.logistics.flamingo.controller;
 
 import ai.bzanalytics.logistics.flamingo.dto.RolePermissionDTO;
-import ai.bzanalytics.logistics.flamingo.model.RolePermission;
 import ai.bzanalytics.logistics.flamingo.service.RolePermissionService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/roles")
+@RequiredArgsConstructor
 public class RolePermissionController {
 
-	@Autowired
 	private RolePermissionService roleService;
 
 	@PostMapping("/create")

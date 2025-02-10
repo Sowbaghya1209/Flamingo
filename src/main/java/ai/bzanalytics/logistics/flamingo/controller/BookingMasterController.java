@@ -1,19 +1,17 @@
 package ai.bzanalytics.logistics.flamingo.controller;
 
 import ai.bzanalytics.logistics.flamingo.dto.BookingMasterDTO;
-import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
-import ai.bzanalytics.logistics.flamingo.model.BookingMaster;
 import ai.bzanalytics.logistics.flamingo.service.BookingMasterService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/bookings")
+@RequiredArgsConstructor
 public class BookingMasterController {
 
-	@Autowired
 	private BookingMasterService bookingMasterService;
 
 	@PostMapping("/save")

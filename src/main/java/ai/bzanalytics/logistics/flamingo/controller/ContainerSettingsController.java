@@ -4,16 +4,16 @@ import ai.bzanalytics.logistics.flamingo.dto.ContainerDamageTypeDTO;
 import ai.bzanalytics.logistics.flamingo.dto.ContainerGradeDTO;
 import ai.bzanalytics.logistics.flamingo.dto.ContainerMoveTypeDTO;
 import ai.bzanalytics.logistics.flamingo.service.ContainerSettingsService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/container/setting")
+@RequiredArgsConstructor
 public class ContainerSettingsController {
 
-	@Autowired
 	private ContainerSettingsService containerService;
 
 	@GetMapping("/grades")

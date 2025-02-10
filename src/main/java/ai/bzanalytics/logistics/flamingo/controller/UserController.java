@@ -2,17 +2,18 @@ package ai.bzanalytics.logistics.flamingo.controller;
 
 import ai.bzanalytics.logistics.flamingo.dto.*;
 import ai.bzanalytics.logistics.flamingo.service.AccountService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/account")
+@RequiredArgsConstructor
 public class UserController {
 
-	@Autowired
 	private AccountService accountService;
 
-	// Endpoint to create account
 	@PostMapping("/create")
 	public Object createAccount(@RequestBody SignUp signUp) {
 		try {
@@ -24,7 +25,7 @@ public class UserController {
 			}
 		}
 		catch (Exception e) {
-			return "Error creating account: " + e.getMessage();
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error creating account: " + e.getMessage());
 		}
 	}
 
