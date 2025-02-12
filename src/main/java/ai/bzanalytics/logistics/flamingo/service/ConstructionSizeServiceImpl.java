@@ -6,7 +6,9 @@ import ai.bzanalytics.logistics.flamingo.model.ConstructionSize;
 import ai.bzanalytics.logistics.flamingo.repo.ConstructionSizeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -46,11 +48,11 @@ public class ConstructionSizeServiceImpl implements ConstructionSizeService {
 	}
 
 	public String deleteConstructionSizeById(Long id) {
-		if (constructionSizeRepository.existsById(id)) {
-			constructionSizeRepository.deleteById(id);
-			return "Construction size deleted successfully!";
+		if (!constructionSizeRepository.existsById(id)) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Construction size not found!");
 		}
-		return "Construction size not found!";
+		constructionSizeRepository.deleteById(id);
+		return "Construction size deleted successfully!";
 	}
 
 }

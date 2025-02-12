@@ -3,7 +3,7 @@ package ai.bzanalytics.logistics.flamingo.controller;
 import ai.bzanalytics.logistics.flamingo.dto.AdminDTO;
 import ai.bzanalytics.logistics.flamingo.service.AdminService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

@@ -7,7 +7,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 @Entity
 @Data
@@ -18,7 +17,7 @@ public class GateOut {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id; // Primary key for GateOut
+	private Long id;
 
 	@ManyToOne
 	@JoinColumn(name = "container_id")

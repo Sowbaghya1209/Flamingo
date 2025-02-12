@@ -14,7 +14,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ContainerSettingsController {
 
-	private ContainerSettingsService containerService;
+	final private ContainerSettingsService containerService;
 
 	@GetMapping("/grades")
 	public List<ContainerGradeDTO> getAllContainerGrades() {
@@ -51,19 +51,19 @@ public class ContainerSettingsController {
 
 	// Delete a container grade by ID
 	@DeleteMapping("/grades/{id}")
-	public String deleteContainerGrade(@PathVariable Long id) {
+	public Object deleteContainerGrade(@PathVariable Long id) {
 		return containerService.deleteContainerGradeById(id);
 	}
 
 	// Delete a container damage type by ID
 	@DeleteMapping("/damage-types/{id}")
-	public String deleteContainerDamageType(@PathVariable Long id) {
+	public Object deleteContainerDamageType(@PathVariable Long id) {
 		return containerService.deleteContainerDamageTypeById(id);
 	}
 
 	// Delete a container move type by ID
 	@DeleteMapping("/move-types/{id}")
-	public String deleteContainerMoveType(@PathVariable Long id) {
+	public Object deleteContainerMoveType(@PathVariable Long id) {
 		return containerService.deleteContainerMoveTypeById(id);
 	}
 

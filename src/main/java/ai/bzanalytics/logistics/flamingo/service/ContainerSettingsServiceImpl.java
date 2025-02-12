@@ -1,18 +1,23 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
+import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
 import ai.bzanalytics.logistics.flamingo.dto.ContainerDamageTypeDTO;
 import ai.bzanalytics.logistics.flamingo.dto.ContainerGradeDTO;
 import ai.bzanalytics.logistics.flamingo.dto.ContainerMoveTypeDTO;
+import ai.bzanalytics.logistics.flamingo.model.Container;
 import ai.bzanalytics.logistics.flamingo.model.ContainerDamageType;
 import ai.bzanalytics.logistics.flamingo.model.ContainerGrade;
 import ai.bzanalytics.logistics.flamingo.model.ContainerMoveType;
 import ai.bzanalytics.logistics.flamingo.repo.ContainerDamageTypeRepository;
 import ai.bzanalytics.logistics.flamingo.repo.ContainerGradeRepository;
 import ai.bzanalytics.logistics.flamingo.repo.ContainerMoveTypeRepository;
+import ai.bzanalytics.logistics.flamingo.repo.ContainerRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -21,11 +26,15 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ContainerSettingsServiceImpl implements ContainerSettingsService {
 
-	private ContainerGradeRepository containerGradeRepository;
+	final private ContainerGradeRepository containerGradeRepository;
 
-	private ContainerDamageTypeRepository containerDamageTypeRepository;
+	final private ContainerDamageTypeRepository containerDamageTypeRepository;
 
-	private ContainerMoveTypeRepository containerMoveTypeRepository;
+	final private ContainerMoveTypeRepository containerMoveTypeRepository;
+
+	final private ContainerRepository containerRepository;
+
+	final private ContainerService containerService;
 
 	public List<ContainerGradeDTO> getAllContainerGrades() {
 		return containerGradeRepository.findAll().stream().map(containerGrade -> {
@@ -54,34 +63,56 @@ public class ContainerSettingsServiceImpl implements ContainerSettingsService {
 		}).collect(Collectors.toList());
 	}
 
-	public String deleteContainerGradeById(Long id) {
-		Optional<ContainerGrade> containerGrade = containerGradeRepository.findById(id);
-		if (containerGrade.isPresent()) {
+	public Object deleteContainerGradeById(Long id) {
+		Optional<ContainerGrade> grade = containerGradeRepository.findById(id);
+
+		if (grade.isPresent()) {
+			List<Container> containersUsingGrade = containerRepository.findAllByGrade(grade.get());
+
+			if (!containersUsingGrade.isEmpty()) {
+				List<ContainerDTO> containerDTOs = new ArrayList<>();
+
+				for (Container container : containersUsingGrade) {
+					ContainerDTO containerDTO = containerService.mapToContainerDTO(container);
+					containerDTOs.add(containerDTO);
+				}
+				return containerDTOs;
+			}
 			containerGradeRepository.deleteById(id);
-			return "Container grade deleted successfully";
+			return "Container grade deleted successfully!";
 		}
-		else
-			return "Container grade not found";
+
+		return "Container grade not found!";
 	}
 
-	public String deleteContainerDamageTypeById(Long id) {
+	public Object deleteContainerDamageTypeById(Long id) {
 		Optional<ContainerDamageType> containerDamageType = containerDamageTypeRepository.findById(id);
 		if (containerDamageType.isPresent()) {
+			List<Container> containerswithDamageType = containerRepository
+				.findAllByDamageType(containerDamageType.get());
+
+			if (!containerswithDamageType.isEmpty()) {
+				List<ContainerDTO> containerDTOs = new ArrayList<>();
+
+				for (Container container : containerswithDamageType) {
+					ContainerDTO containerDTO = containerService.mapToContainerDTO(container);
+					containerDTOs.add(containerDTO);
+				}
+				return containerDTOs;
+			}
 			containerDamageTypeRepository.deleteById(id);
 			return "Container damage type deleted successfully";
 		}
-		else
-			return "Container damage type not found";
+		return "Container damage type not found!";
 	}
 
 	public String deleteContainerMoveTypeById(Long id) {
 		Optional<ContainerMoveType> containerMoveType = containerMoveTypeRepository.findById(id);
-		if (containerMoveType.isPresent()) {
-			containerMoveTypeRepository.deleteById(id);
-			return "Container move type deleted successfully";
+		if (containerMoveType.isEmpty()) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Container move type not found");
 		}
-		else
-			return "Container move type not found";
+		containerMoveTypeRepository.deleteById(id);
+		return "Container move type deleted successfully";
 	}
 
 	public String saveContainerGrade(ContainerGradeDTO containerGradeDTO) {

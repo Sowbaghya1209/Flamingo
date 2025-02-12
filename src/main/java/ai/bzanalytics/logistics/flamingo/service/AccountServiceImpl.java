@@ -18,13 +18,13 @@ import java.util.Random;
 @RequiredArgsConstructor
 public class AccountServiceImpl implements AccountService {
 
-	private UserRepository repository;
+	final private UserRepository repository;
 
-	private EmailService emailService;
+	final private EmailService emailService;
 
-	private OneTimePasswordService oneTimePasswordService;
+	final private OneTimePasswordService oneTimePasswordService;
 
-	private StatusRepository statusRepository;
+	final private StatusRepository statusRepository;
 
 	private String generatedOtp;
 

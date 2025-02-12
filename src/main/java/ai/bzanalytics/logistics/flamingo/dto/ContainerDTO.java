@@ -1,6 +1,5 @@
 package ai.bzanalytics.logistics.flamingo.dto;
 
-import ai.bzanalytics.logistics.flamingo.model.Container;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -8,7 +7,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
-import java.util.Date;
 
 @Data
 @AllArgsConstructor
@@ -20,6 +18,7 @@ public class ContainerDTO {
 
 	private String vendorName;
 
+	@JsonFormat(pattern = "dd-MM-yyyy")
 	private LocalDate manufacturedDate;
 
 	private String cscDetail;

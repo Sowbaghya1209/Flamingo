@@ -3,6 +3,7 @@ package ai.bzanalytics.logistics.flamingo.dto;
 import lombok.Data;
 
 @Data
+
 public class AdminDTO {
 
 	private String firstName;

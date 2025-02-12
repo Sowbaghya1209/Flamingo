@@ -15,9 +15,9 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class GateOutServiceImpl implements GateOutService {
 
-	private ContainerRepository containerRepository;
+	final private ContainerRepository containerRepository;
 
-	private GateOutRepository gateOutRepository;
+	final private GateOutRepository gateOutRepository;
 
 	public String saveGateOutData(GateOutDTO gateOutDTO) {
 		// Retrieve the container by container ID from the DTO

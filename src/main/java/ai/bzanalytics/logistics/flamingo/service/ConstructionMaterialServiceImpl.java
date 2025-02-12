@@ -6,7 +6,9 @@ import ai.bzanalytics.logistics.flamingo.model.OneTimePassword;
 import ai.bzanalytics.logistics.flamingo.repo.ConstructionMaterialRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.sql.Timestamp;
 import java.util.List;
@@ -47,11 +49,12 @@ public class ConstructionMaterialServiceImpl implements ConstructionMaterialServ
 	}
 
 	public String deleteConstructionMaterialById(Long id) {
-		if (constructionMaterialRepository.existsById(id)) {
-			constructionMaterialRepository.deleteById(id);
-			return "Construction material deleted successfully!";
+		if (!constructionMaterialRepository.existsById(id)) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Construction material not found!");
 		}
-		return "Construction material not found!";
+		constructionMaterialRepository.deleteById(id);
+		return "Construction material deleted successfully!";
+
 	}
 
 }

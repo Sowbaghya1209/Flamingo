@@ -3,6 +3,7 @@ package ai.bzanalytics.logistics.flamingo.controller;
 import ai.bzanalytics.logistics.flamingo.dto.*;
 import ai.bzanalytics.logistics.flamingo.service.AccountService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -12,7 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class UserController {
 
-	private AccountService accountService;
+	final private AccountService accountService;
 
 	@PostMapping("/create")
 	public Object createAccount(@RequestBody SignUp signUp) {

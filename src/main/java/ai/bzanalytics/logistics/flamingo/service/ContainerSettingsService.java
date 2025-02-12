@@ -17,11 +17,11 @@ public interface ContainerSettingsService {
 
 	public List<ContainerMoveTypeDTO> getAllContainerMoveTypes();
 
-	public String deleteContainerGradeById(Long id);
+	public Object deleteContainerGradeById(Long id);
 
-	public String deleteContainerDamageTypeById(Long id);
+	public Object deleteContainerDamageTypeById(Long id);
 
-	public String deleteContainerMoveTypeById(Long id);
+	public Object deleteContainerMoveTypeById(Long id);
 
 	public String saveContainerGrade(ContainerGradeDTO containerGradeDTO);
 

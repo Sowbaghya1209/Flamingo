@@ -23,13 +23,13 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ContainerController {
 
-	private TrailerMovementService trailerMovementService;
+	final private TrailerMovementService trailerMovementService;
 
-	private ConstructionMaterialService constructionMaterialsService;
+	final private ConstructionMaterialService constructionMaterialsService;
 
-	private ContainerStatusService containerStatusService;
+	final private ContainerStatusService containerStatusService;
 
-	private ConstructionSizeService constructionSizeService;
+	final private ConstructionSizeService constructionSizeService;
 
 	@PostMapping("/storeTrailerMovement")
 	public String storeTrailerMovementData(@RequestBody TrailerMovementDTO requestData) {

@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class GateInController {
 
-	private GateInService gateInService;
+	final private GateInService gateInService;
 
 	// POST endpoint to save GateIn data
 	@PostMapping("/add")

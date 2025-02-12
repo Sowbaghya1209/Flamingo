@@ -1,11 +1,14 @@
 package ai.bzanalytics.logistics.flamingo.dto;
 
-import lombok.Data;
+import lombok.*;
 
 import java.time.LocalDate;
 import java.util.List;
 
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 public class BookingMasterDTO {
 
 	private String customer;

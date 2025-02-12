@@ -6,7 +6,9 @@ import ai.bzanalytics.logistics.flamingo.model.TrailerMovement;
 import ai.bzanalytics.logistics.flamingo.repo.TrailerMovementRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -47,10 +49,10 @@ public class TrailerMovementServiceImpl implements TrailerMovementService {
 	// Delete a trailer movement by ID
 	public String deleteTrailerMovementById(Long id) {
 		if (trailerMovementRepository.existsById(id)) {
-			trailerMovementRepository.deleteById(id);
-			return "Trailer movement deleted successfully!";
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Trailer movement not found!");
 		}
-		return "Trailer movement not found!";
+		trailerMovementRepository.deleteById(id);
+		return "Trailer movement deleted successfully!";
 	}
 
 }

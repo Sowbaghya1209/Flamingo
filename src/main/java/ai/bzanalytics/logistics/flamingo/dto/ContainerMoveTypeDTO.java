@@ -2,9 +2,9 @@ package ai.bzanalytics.logistics.flamingo.dto;
 
 import lombok.*;
 
-@Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Data
 @Builder
 public class ContainerMoveTypeDTO {
 

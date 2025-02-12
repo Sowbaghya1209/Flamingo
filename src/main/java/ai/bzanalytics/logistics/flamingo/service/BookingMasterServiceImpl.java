@@ -1,7 +1,6 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
 import ai.bzanalytics.logistics.flamingo.dto.BookingMasterDTO;
-import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
 import ai.bzanalytics.logistics.flamingo.dto.ContainerDetailDTO;
 import ai.bzanalytics.logistics.flamingo.model.BookingMaster;
 import ai.bzanalytics.logistics.flamingo.model.ConstructionSize;
@@ -10,7 +9,6 @@ import ai.bzanalytics.logistics.flamingo.repo.BookingMasterRepository;
 import ai.bzanalytics.logistics.flamingo.repo.ConstructionSizeRepository;
 import ai.bzanalytics.logistics.flamingo.repo.ContainerDetailsRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -22,11 +20,11 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class BookingMasterServiceImpl implements BookingMasterService {
 
-	private BookingMasterRepository bookingMasterRepository;
+	final private BookingMasterRepository bookingMasterRepository;
 
-	private ContainerDetailsRepository containerDetailsRepository;
+	final private ContainerDetailsRepository containerDetailsRepository;
 
-	private ConstructionSizeRepository constructionSizeRepository;
+	final private ConstructionSizeRepository constructionSizeRepository;
 
 	@Override
 	public String saveBookingMaster(BookingMasterDTO bookingMasterDTO) {
@@ -42,7 +40,6 @@ public class BookingMasterServiceImpl implements BookingMasterService {
 	}
 
 	private BookingMaster convertToEntity(BookingMasterDTO bookingMasterDTO) {
-		// Create a new BookingMaster entity
 		BookingMaster bookingMaster = new BookingMaster();
 		bookingMaster.setCustomer(bookingMasterDTO.getCustomer());
 		bookingMaster.setBookingNo(bookingMasterDTO.getBookingNo());

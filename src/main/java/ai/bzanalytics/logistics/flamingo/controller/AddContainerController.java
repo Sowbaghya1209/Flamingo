@@ -2,8 +2,12 @@ package ai.bzanalytics.logistics.flamingo.controller;
 
 import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
 import ai.bzanalytics.logistics.flamingo.service.ContainerService;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+import lombok.RequiredArgsConstructor;
 import java.util.List;
 
 @RestController
@@ -11,7 +15,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AddContainerController {
 
-	private ContainerService containerService;
+	final private ContainerService containerService;
 
 	@PostMapping("/add")
 	public String addContainer(@RequestBody ContainerDTO containerDTO) {
@@ -25,7 +29,8 @@ public class AddContainerController {
 
 	@GetMapping("/{id}")
 	public ContainerDTO getContainerById(@PathVariable String id) {
-		return containerService.getContainerById(id).orElseThrow(() -> new RuntimeException("Container not found"));
+		return containerService.getContainerById(id)
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Container not found"));
 	}
 
 }

@@ -6,7 +6,9 @@ import ai.bzanalytics.logistics.flamingo.model.ContainerStatus;
 import ai.bzanalytics.logistics.flamingo.repo.ContainerStatusRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -42,11 +44,12 @@ public class ContainerStatusServiceImpl implements ContainerStatusService {
 	}
 
 	public String deleteContainerStatusById(Long id) {
-		if (containerStatusRepository.existsById(id)) {
-			containerStatusRepository.deleteById(id);
-			return "Container status deleted successfully!";
+		if (!containerStatusRepository.existsById(id)) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Container status not found!");
 		}
-		return "Container status not found!";
+		containerStatusRepository.deleteById(id);
+		return "Container status deleted successfully!";
+
 	}
 
 }

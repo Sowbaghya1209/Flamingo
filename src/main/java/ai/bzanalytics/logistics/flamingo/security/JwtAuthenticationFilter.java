@@ -31,8 +31,8 @@ public class JwtAuthenticationFilter implements Filter {
 	@Override
 	public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
 			throws IOException, ServletException {
-		String token = extractToken((HttpServletRequest) request);
 
+		String token = extractToken((HttpServletRequest) request);
 		if (token != null && jwtUtil.verifyJwtToken(token) != null) {
 			String email = jwtUtil.verifyJwtToken(token).getSubject();
 			List<String> roles = Arrays.asList("USER", "ADMIN");
