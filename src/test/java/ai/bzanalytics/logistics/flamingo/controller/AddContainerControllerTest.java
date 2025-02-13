@@ -12,7 +12,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -31,7 +30,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ExtendWith(MockitoExtension.class)
 public class AddContainerControllerTest {
 
-	@Autowired
 	private MockMvc mockMvc;
 
 	@Mock
@@ -55,7 +53,6 @@ public class AddContainerControllerTest {
 
 	@Test
 	public void testGetAllContainersWithJwt() throws Exception {
-		// Create sample ContainerDTO data
 		List<ContainerDTO> containers = List.of(
 				new ContainerDTO("C001", "Vendor1", LocalDate.of(2022, 5, 1), "CSC123", "Size1", "Material1",
 						"Available", "No Damage", "Grade A", "Cargo1", 5000.0, 100.0, "CHA123"),
@@ -65,8 +62,7 @@ public class AddContainerControllerTest {
 		when(containerService.getAllContainers()).thenReturn(containers);
 
 		mockMvc.perform(get("/api/containers").header("Authorization", "Bearer mock-jwt-token") // Simulate
-																								// JWT
-																								// Token
+
 			.contentType(MediaType.APPLICATION_JSON))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$[0].containerId").value("C001"))
@@ -109,10 +105,10 @@ public class AddContainerControllerTest {
 
 		mockMvc.perform(get("/api/containers/123"))
 			.andExpect(status().isOk()) // Verify status is OK (200)
-			.andExpect(jsonPath("$.containerId").value("123")) // Verify the container ID
-			.andExpect(jsonPath("$.vendorName").value("Vendor A")) // Verify vendor name
-			.andExpect(jsonPath("$.manufacturedDate").value("20-05-2020")) // Verify date
-			.andExpect(jsonPath("$.status").value("Active")); // Verify status
+			.andExpect(jsonPath("$.containerId").value("123"))
+			.andExpect(jsonPath("$.vendorName").value("Vendor A"))
+			.andExpect(jsonPath("$.manufacturedDate").value("20-05-2020"))
+			.andExpect(jsonPath("$.status").value("Active"));
 
 		verify(containerService, times(1)).getContainerById("123");
 	}

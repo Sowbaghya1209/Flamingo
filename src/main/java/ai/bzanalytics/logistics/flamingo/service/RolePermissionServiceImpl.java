@@ -1,17 +1,10 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
-import ai.bzanalytics.logistics.flamingo.dto.ConstructionMaterialsDTO;
 import ai.bzanalytics.logistics.flamingo.dto.RolePermissionDTO;
-import ai.bzanalytics.logistics.flamingo.dto.TrailerMovementDTO;
-import ai.bzanalytics.logistics.flamingo.model.ConstructionMaterials;
 import ai.bzanalytics.logistics.flamingo.model.RolePermission;
-import ai.bzanalytics.logistics.flamingo.model.TrailerMovement;
 import ai.bzanalytics.logistics.flamingo.repo.RoleRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -27,7 +20,7 @@ public class RolePermissionServiceImpl implements RolePermissionService {
 		Optional<RolePermission> roleOptional = roleRepository.findById(roleId);
 		if (roleOptional.isPresent()) {
 			RolePermission role = roleOptional.get();
-			role.setRoleName(rolePermissionsDTO.getRoleName()); // Set the role name
+			role.setRoleName(rolePermissionsDTO.getRoleName());
 			role.setHasDashboardAccess(rolePermissionsDTO.isHasDashboardAccess());
 			role.setHasReportsAccess(rolePermissionsDTO.isHasReportsAccess());
 			role.setHasBillingAccess(rolePermissionsDTO.isHasBillingAccess());

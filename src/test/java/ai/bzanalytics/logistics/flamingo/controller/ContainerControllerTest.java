@@ -37,7 +37,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @ExtendWith(MockitoExtension.class)
 public class ContainerControllerTest {
 
-	@Autowired
 	private MockMvc mockMvc;
 
 	@Mock
@@ -110,8 +109,7 @@ public class ContainerControllerTest {
 		mockMvc
 			.perform(post("/api/storeTrailerMovement").contentType(MediaType.APPLICATION_JSON)
 				.content("{\"movementType\":\"MOVEMENT_TYPE\"}"))
-			.andExpect(status().isOk())
-			.andExpect(content().string("Error storing data: Service error"));
+			.andExpect(status().isBadRequest());
 
 		verify(trailerMovementService, times(1)).storeTrailerMovement("MOVEMENT_TYPE");
 	}

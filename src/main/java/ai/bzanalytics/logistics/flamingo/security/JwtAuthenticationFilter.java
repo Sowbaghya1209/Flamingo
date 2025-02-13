@@ -38,7 +38,7 @@ public class JwtAuthenticationFilter implements Filter {
 			List<String> roles = Arrays.asList("USER", "ADMIN");
 			var user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));
 			CustomUserDetails customUserDetails = new CustomUserDetails(user.getUserId(), user.getEmail(),
-					user.getPassword(), user.getStatus().getName(), roles);
+					user.getPassword(), user.getStatus().getName(), roles, user.getFirstName(), user.getLastName());
 
 			var authentication = new UsernamePasswordAuthenticationToken(customUserDetails, null,
 					customUserDetails.getAuthorities());

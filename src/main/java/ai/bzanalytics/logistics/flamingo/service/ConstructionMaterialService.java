@@ -14,6 +14,6 @@ public interface ConstructionMaterialService {
 
 	public Optional<ConstructionMaterials> getConstructionMaterialById(Long id);
 
-	public String deleteConstructionMaterialById(Long id);
+	public Object deleteConstructionMaterialById(Long id);
 
 }

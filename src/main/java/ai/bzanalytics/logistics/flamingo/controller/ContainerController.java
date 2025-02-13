@@ -4,17 +4,14 @@ import ai.bzanalytics.logistics.flamingo.dto.ConstructionMaterialsDTO;
 import ai.bzanalytics.logistics.flamingo.dto.ConstructionSizeDTO;
 import ai.bzanalytics.logistics.flamingo.dto.ContainerStatusDTO;
 import ai.bzanalytics.logistics.flamingo.dto.TrailerMovementDTO;
-import ai.bzanalytics.logistics.flamingo.model.ConstructionMaterials;
-import ai.bzanalytics.logistics.flamingo.model.ConstructionSize;
-import ai.bzanalytics.logistics.flamingo.model.ContainerStatus;
-import ai.bzanalytics.logistics.flamingo.model.TrailerMovement;
 import ai.bzanalytics.logistics.flamingo.service.ConstructionMaterialService;
 import ai.bzanalytics.logistics.flamingo.service.ConstructionSizeService;
 import ai.bzanalytics.logistics.flamingo.service.ContainerStatusService;
 import ai.bzanalytics.logistics.flamingo.service.TrailerMovementService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -24,109 +21,124 @@ import java.util.List;
 public class ContainerController {
 
 	final private TrailerMovementService trailerMovementService;
-
 	final private ConstructionMaterialService constructionMaterialsService;
-
 	final private ContainerStatusService containerStatusService;
-
 	final private ConstructionSizeService constructionSizeService;
 
 	@PostMapping("/storeTrailerMovement")
 	public String storeTrailerMovementData(@RequestBody TrailerMovementDTO requestData) {
 		try {
-			// Store trailer movements
 			if (requestData != null) {
 				trailerMovementService.storeTrailerMovement(requestData.getMovementType());
 				return "Data stored successfully!";
-			}
-			else {
+			} else {
 				return "Enter valid data!";
 			}
-		}
-		catch (Exception e) {
-			return "Error storing data: " + e.getMessage();
+		} catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error storing TrailerMovement: " + e.getMessage(), e);
 		}
 	}
 
 	@PostMapping("/storeConstructionMaterials")
 	public String storeConstructionMaterialsData(@RequestBody ConstructionMaterialsDTO requestData) {
 		try {
-			// Store construction materials
 			constructionMaterialsService.storeConstructionMaterials(requestData.getConstructionMaterials());
 			return "Data stored successfully!";
-		}
-		catch (Exception e) {
-			return "Error storing data: " + e.getMessage();
+		} catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error storing materials: " + e.getMessage(), e);
 		}
 	}
 
 	@PostMapping("/storeContainerStatus")
 	public String storeContainerStatusData(@RequestBody ContainerStatusDTO requestData) {
 		try {
-			// Store container statuses
 			containerStatusService.storeContainerStatus(requestData.getContainerStatus());
 			return "Data stored successfully!";
-		}
-		catch (Exception e) {
-			return "Error storing data: " + e.getMessage();
+		} catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error storing container status: " + e.getMessage(), e);
 		}
 	}
 
 	@PostMapping("/storeConstructionSizes")
 	public String storeConstructionSizes(@RequestBody ConstructionSizeDTO requestData) {
 		try {
-			// Store construction sizes
 			constructionSizeService.saveConstructionSize(requestData.getConstructionSize());
-
 			return "Data stored successfully!";
-		}
-		catch (Exception e) {
-			return "Error storing data: " + e.getMessage();
+		} catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error storing construction size: " + e.getMessage(), e);
 		}
 	}
 
 	@GetMapping("/trailerMovements")
 	public List<TrailerMovementDTO> getAllTrailerMovements() {
-		return trailerMovementService.getAllTrailerMovements();
+		try {
+			return trailerMovementService.getAllTrailerMovements();
+		} catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error retrieving trailer movements: " + e.getMessage(), e);
+		}
 	}
 
 	@GetMapping("/constructionMaterials")
 	public List<ConstructionMaterialsDTO> getAllConstructionMaterials() {
-		return constructionMaterialsService.getAllConstructionMaterials();
+		try {
+			return constructionMaterialsService.getAllConstructionMaterials();
+		} catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error retrieving construction materials: " + e.getMessage(), e);
+		}
 	}
 
 	@GetMapping("/containerStatuses")
 	public List<ContainerStatusDTO> getAllContainerStatuses() {
-		return containerStatusService.getAllContainerStatuses();
+		try {
+			return containerStatusService.getAllContainerStatuses();
+		} catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error retrieving container statuses: " + e.getMessage(), e);
+		}
 	}
 
 	@GetMapping("/constructionSizes")
 	public List<ConstructionSizeDTO> getAllConstructionSizes() {
-		return constructionSizeService.getAllConstructionSizes();
+		try {
+			return constructionSizeService.getAllConstructionSizes();
+		} catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error retrieving construction sizes: " + e.getMessage(), e);
+		}
 	}
 
 	@DeleteMapping("/containerStatus/{id}")
-	public String deleteContainerStatus(@PathVariable Long id) {
-		return containerStatusService.deleteContainerStatusById(id);
-
+	public Object deleteContainerStatus(@PathVariable Long id) {
+		try {
+			return containerStatusService.deleteContainerStatusById(id);
+		} catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Container status not found" + e.getMessage(), e);
+		}
 	}
 
 	@DeleteMapping("/constructionMaterial/{id}")
-	public String deleteConstructionMaterial(@PathVariable Long id) {
-		return constructionMaterialsService.deleteConstructionMaterialById(id);
-
+	public Object deleteConstructionMaterial(@PathVariable Long id) {
+		try {
+			return constructionMaterialsService.deleteConstructionMaterialById(id);
+		} catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Construction material not found " + e.getMessage(), e);
+		}
 	}
 
 	@DeleteMapping("/trailerMovements/{id}")
 	public String deleteTrailerMovements(@PathVariable Long id) {
-		return trailerMovementService.deleteTrailerMovementById(id);
-
+		try {
+			return trailerMovementService.deleteTrailerMovementById(id);
+		} catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Trailer movement not found " + e.getMessage(), e);
+		}
 	}
 
 	@DeleteMapping("/constructionSize/{id}")
-	public String deleteConstructionSize(@PathVariable Long id) {
-		return constructionSizeService.deleteConstructionSizeById(id);
-
+	public Object deleteConstructionSize(@PathVariable Long id) {
+		try {
+			return constructionSizeService.deleteConstructionSizeById(id);
+		} catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Construction size not found " + e.getMessage(), e);
+		}
 	}
-
 }
+

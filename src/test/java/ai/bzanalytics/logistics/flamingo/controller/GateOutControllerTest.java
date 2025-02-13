@@ -102,7 +102,7 @@ public class GateOutControllerTest {
 
 		mockMvc.perform(get("/api/gateout/999"))
 			.andExpect(status().isNotFound())
-			.andExpect(status().reason("Container not found"));
+			.andExpect(status().reason("404 NOT_FOUND \"Container with ID 999 not found\""));
 		verify(containerService, times(1)).getContainerById("999");
 	}
 

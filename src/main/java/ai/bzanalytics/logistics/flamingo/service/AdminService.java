@@ -4,6 +4,7 @@ import ai.bzanalytics.logistics.flamingo.dto.AdminDTO;
 import ai.bzanalytics.logistics.flamingo.model.UserAccount;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface AdminService {
 
@@ -11,9 +12,9 @@ public interface AdminService {
 
 	public String editUser(AdminDTO details);
 
-	public AdminDTO viewUser(String email);
+	public AdminDTO searchUserById(UUID userId);
 
-	public String deleteUser(String email);
+	public String deleteUser(UUID userId);
 
 	public List<AdminDTO> getAllUsers();
 

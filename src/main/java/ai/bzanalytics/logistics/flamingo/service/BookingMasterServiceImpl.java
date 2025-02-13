@@ -22,13 +22,10 @@ public class BookingMasterServiceImpl implements BookingMasterService {
 
 	final private BookingMasterRepository bookingMasterRepository;
 
-	final private ContainerDetailsRepository containerDetailsRepository;
-
 	final private ConstructionSizeRepository constructionSizeRepository;
 
 	@Override
 	public String saveBookingMaster(BookingMasterDTO bookingMasterDTO) {
-		// Convert DTO to Entity
 		BookingMaster bookingMaster = convertToEntity(bookingMasterDTO);
 
 		bookingMasterRepository.save(bookingMaster);
@@ -52,7 +49,6 @@ public class BookingMasterServiceImpl implements BookingMasterService {
 		bookingMaster.setVessel(bookingMasterDTO.getVessel());
 		bookingMaster.setVoyage(bookingMasterDTO.getVoyage());
 
-		// Convert the container details list from DTO to entities
 		List<ContainerDetail> containerDetailsList = new ArrayList<>();
 		for (ContainerDetailDTO containerDetailsDTO : bookingMasterDTO.getContainerDetails()) {
 			ContainerDetail containerDetails = new ContainerDetail();
@@ -79,7 +75,7 @@ public class BookingMasterServiceImpl implements BookingMasterService {
 		dto.setTemperature(bookingMaster.getTemperature());
 		dto.setVessel(bookingMaster.getVessel());
 		dto.setVoyage(bookingMaster.getVoyage());
-		// Convert ContainerDetails list
+
 		List<ContainerDetailDTO> containerDetailDTOs = bookingMaster.getContainerDetails()
 			.stream()
 			.map(containerDetail -> {
@@ -97,7 +93,7 @@ public class BookingMasterServiceImpl implements BookingMasterService {
 		Optional<BookingMaster> existingBookingMasterOptional = bookingMasterRepository.findById(id);
 		if (existingBookingMasterOptional.isPresent()) {
 			BookingMaster existingBookingMaster = existingBookingMasterOptional.get();
-			// Update fields
+
 			existingBookingMaster.setCustomer(bookingMasterDTO.getCustomer());
 			existingBookingMaster.setBookingNo(bookingMasterDTO.getBookingNo());
 			existingBookingMaster.setDate(bookingMasterDTO.getDate());
@@ -109,7 +105,6 @@ public class BookingMasterServiceImpl implements BookingMasterService {
 			existingBookingMaster.setVessel(bookingMasterDTO.getVessel());
 			existingBookingMaster.setVoyage(bookingMasterDTO.getVoyage());
 
-			// Update container details
 			List<ContainerDetail> updatedContainerDetails = bookingMasterDTO.getContainerDetails()
 				.stream()
 				.map(containerDetailDTO -> {
@@ -123,7 +118,6 @@ public class BookingMasterServiceImpl implements BookingMasterService {
 				.collect(Collectors.toList());
 			existingBookingMaster.setContainerDetails(updatedContainerDetails);
 
-			// Save updated entity
 			BookingMaster updatedBookingMaster = bookingMasterRepository.save(existingBookingMaster);
 			return convertToDto(updatedBookingMaster);
 		}

@@ -13,7 +13,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -32,7 +31,6 @@ public class RolePermissionControllerTest {
     @InjectMocks
     private RolePermissionController rolePermissionController;
 
-    @Autowired
     private MockMvc mockMvc;
 
     private ObjectMapper objectMapper;
@@ -45,67 +43,54 @@ public class RolePermissionControllerTest {
 
     @Test
     void testCreateRole() throws Exception {
-        // Prepare mock data
         RolePermissionDTO rolePermissionDTO = new RolePermissionDTO();
         rolePermissionDTO.setRoleName("Admin");
         rolePermissionDTO.setHasDashboardAccess(true);
 
-        // Mock service behavior
         when(roleService.createRoleWithPermissions(any(RolePermissionDTO.class))).thenReturn("Role created successfully");
 
-        // Perform POST request
         mockMvc.perform(post("/api/roles/create")
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(rolePermissionDTO)))
                 .andExpect(status().isOk())
                 .andExpect(content().string("Role created successfully"));
 
-        // Verify service method was called
         verify(roleService, times(1)).createRoleWithPermissions(any(RolePermissionDTO.class));
     }
 
     @Test
     void testAssignPermissionsToRole() throws Exception {
-        // Prepare mock data
         Long roleId = 1L;
         RolePermissionDTO rolePermissionDTO = new RolePermissionDTO();
         rolePermissionDTO.setRoleName("Admin");
         rolePermissionDTO.setHasReportsAccess(true);
 
-        // Mock service behavior
         doNothing().when(roleService).assignPermissionsToRole(anyLong(), any(RolePermissionDTO.class));
 
-        // Perform PUT request
         mockMvc.perform(put("/api/roles/permissions/{roleId}", roleId)
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(rolePermissionDTO)))
                 .andExpect(status().isOk())
                 .andExpect(content().string("Permissions assigned successfully to role with ID: " + roleId));
 
-        // Verify service method was called
         verify(roleService, times(1)).assignPermissionsToRole(eq(roleId), any(RolePermissionDTO.class));
     }
 
     @Test
     void testDeleteRolePermissionsById() throws Exception {
-        // Prepare mock data
         Long roleId = 1L;
 
-        // Mock service behavior
         when(roleService.deleteRolePermissionsById(roleId)).thenReturn("Role permissions deleted successfully");
 
-        // Perform DELETE request
         mockMvc.perform(delete("/api/roles/delete/{roleId}", roleId))
                 .andExpect(status().isOk())
                 .andExpect(content().string("Role permissions deleted successfully"));
 
-        // Verify service method was called
         verify(roleService, times(1)).deleteRolePermissionsById(roleId);
     }
 
     @Test
     void testGetAllRolesWithPermissions() throws Exception {
-        // Prepare mock data
         RolePermissionDTO role1 = new RolePermissionDTO();
         role1.setRoleName("Admin");
         role1.setHasDashboardAccess(true);
@@ -116,22 +101,18 @@ public class RolePermissionControllerTest {
 
         List<RolePermissionDTO> roles = Arrays.asList(role1, role2);
 
-        // Mock service behavior
         when(roleService.getAllRolesWithPermissions()).thenReturn(roles);
 
-        // Perform GET request
         mockMvc.perform(get("/api/roles"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].roleName").value("Admin"))
                 .andExpect(jsonPath("$[1].roleName").value("User"));
 
-        // Verify service method was called
         verify(roleService, times(1)).getAllRolesWithPermissions();
     }
 
     @Test
     void testCreateRoleException() throws Exception {
-        // Prepare mock data
         RolePermissionDTO rolePermissionDTO = new RolePermissionDTO();
         rolePermissionDTO.setRoleName("Admin");
 

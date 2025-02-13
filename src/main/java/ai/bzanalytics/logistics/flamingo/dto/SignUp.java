@@ -16,6 +16,10 @@ public class SignUp {
 
 	private UUID userId;
 
+	private String firstName;
+
+	private String lastName;
+
 	private String email;
 
 	private String password;

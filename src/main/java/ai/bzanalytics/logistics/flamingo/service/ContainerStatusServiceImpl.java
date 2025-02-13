@@ -1,24 +1,32 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
+
+import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
 import ai.bzanalytics.logistics.flamingo.dto.ContainerStatusDTO;
-import ai.bzanalytics.logistics.flamingo.model.ConstructionSize;
+import ai.bzanalytics.logistics.flamingo.model.Container;
 import ai.bzanalytics.logistics.flamingo.model.ContainerStatus;
+import ai.bzanalytics.logistics.flamingo.repo.ContainerRepository;
 import ai.bzanalytics.logistics.flamingo.repo.ContainerStatusRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
 
 @Service
 @RequiredArgsConstructor
 public class ContainerStatusServiceImpl implements ContainerStatusService {
 
-	private ContainerStatusRepository containerStatusRepository;
+
+	final private ContainerStatusRepository containerStatusRepository;
+	final private ContainerRepository containerRepository;
+	final private ContainerService containerService;
+
+
+
 
 	public void storeContainerStatus(String statuses) {
 		try {
@@ -31,25 +39,45 @@ public class ContainerStatusServiceImpl implements ContainerStatusService {
 		}
 	}
 
+
 	public List<ContainerStatusDTO> getAllContainerStatuses() {
 		List<ContainerStatus> containerStatuses = containerStatusRepository.findAll();
 		return containerStatuses.stream()
-			.map(containerStatus -> new ContainerStatusDTO(containerStatus.getId(), containerStatus.getStatus()))
-			.collect(Collectors.toList());
+				.map(containerStatus -> new ContainerStatusDTO(containerStatus.getId(), containerStatus.getStatus()))
+				.collect(Collectors.toList());
 	}
+
 
 	// Get a specific container status by ID
 	public Optional<ContainerStatus> getContainerStatusById(Long id) {
 		return containerStatusRepository.findById(id);
 	}
 
-	public String deleteContainerStatusById(Long id) {
-		if (!containerStatusRepository.existsById(id)) {
-			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Container status not found!");
-		}
-		containerStatusRepository.deleteById(id);
-		return "Container status deleted successfully!";
 
+	public Object deleteContainerStatusById(Long id) {
+		if (containerStatusRepository.existsById(id)) {
+			ContainerStatus status = containerStatusRepository.findById(id)
+					.orElseThrow(() -> new RuntimeException("Container status not found"));
+			List<Container> containersUsingStatus = containerRepository.findByStatus(status);
+			if (!containersUsingStatus.isEmpty()) {
+				List<ContainerDTO> containerDTOs = new ArrayList<>();
+				for (Container container : containersUsingStatus) {
+					ContainerDTO containerDTO = containerService.mapToContainerDTO(container);
+					containerDTOs.add(containerDTO);
+				}
+				return containerDTOs;
+			}
+
+
+			containerStatusRepository.deleteById(id);
+			return "Container status deleted successfully!";
+		}
+
+
+		return "Container status not found!";
 	}
+
+
+
 
 }

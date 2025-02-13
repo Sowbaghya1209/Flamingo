@@ -11,29 +11,33 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.sql.Timestamp;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class OneTimePasswordServiceImpl implements OneTimePasswordService {
 
-	private OneTimePasswordRepository oneTimePasswordRepository;
 
-	private UserRepository userRepository;
+	final private OneTimePasswordRepository oneTimePasswordRepository;
 
-	private StatusRepository statusRepository;
 
-	@Override
+	final private UserRepository userRepository;
+
+
+	final private StatusRepository statusRepository;
+
+
 	public boolean createOneTimePassword(UUID id, String oneTimePassword) {
 
 		try {
 
 			OneTimePassword otp = OneTimePassword.builder()
-				.userId(id)
-				.otp(oneTimePassword)
-				.registeredOn(new Timestamp(System.currentTimeMillis()))
-				.status(false)
-				.build();
+					.userId(id)
+					.otp(oneTimePassword)
+					.registeredOn(new Timestamp(System.currentTimeMillis()))
+					.status(false)
+					.build();
 			oneTimePasswordRepository.save(otp);
 			return true;
 		}
@@ -59,7 +63,8 @@ public class OneTimePasswordServiceImpl implements OneTimePasswordService {
 		// Mark the OTP as verified
 		otpRecord.setStatus(true);
 		oneTimePasswordRepository.save(otpRecord);
-		UserAccount user = userRepository.findByUserId(otpRecord.getUserId());
+		Optional<UserAccount> optionalUser =  userRepository.findByUserId(otpRecord.getUserId());
+		UserAccount user = optionalUser.orElseThrow(() -> new RuntimeException("OTP not found"));
 		if (user != null) {
 			Status verifiedStatus = statusRepository.findByName("VERIFIED");
 			user.setStatus(verifiedStatus);

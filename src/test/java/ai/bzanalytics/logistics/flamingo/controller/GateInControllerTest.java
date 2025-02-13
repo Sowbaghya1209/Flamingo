@@ -1,6 +1,5 @@
 package ai.bzanalytics.logistics.flamingo.controller;
 
-import ai.bzanalytics.logistics.flamingo.dto.BookingMasterDTO;
 import ai.bzanalytics.logistics.flamingo.dto.GateInDTO;
 import ai.bzanalytics.logistics.flamingo.security.JwtAuthenticationFilter;
 import ai.bzanalytics.logistics.flamingo.service.GateInService;
@@ -12,19 +11,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import static org.mockito.Mockito.verify;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.times;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -33,7 +26,6 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Collections;
 
-@SpringBootTest
 @ExtendWith(MockitoExtension.class)
 public class GateInControllerTest {
 
