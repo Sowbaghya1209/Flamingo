@@ -20,10 +20,12 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ContainerController {
 
-	final private TrailerMovementService trailerMovementService;
-	final private ConstructionMaterialService constructionMaterialsService;
-	final private ContainerStatusService containerStatusService;
-	final private ConstructionSizeService constructionSizeService;
+	private final TrailerMovementService trailerMovementService;
+	private final ConstructionMaterialService constructionMaterialsService;
+
+	private final ContainerStatusService containerStatusService;
+
+	private final ConstructionSizeService constructionSizeService;
 
 	@PostMapping("/storeTrailerMovement")
 	public String storeTrailerMovementData(@RequestBody TrailerMovementDTO requestData) {
@@ -31,11 +33,14 @@ public class ContainerController {
 			if (requestData != null) {
 				trailerMovementService.storeTrailerMovement(requestData.getMovementType());
 				return "Data stored successfully!";
-			} else {
+			}
+			else {
 				return "Enter valid data!";
 			}
-		} catch (Exception e) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error storing TrailerMovement: " + e.getMessage(), e);
+		}
+		catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+					"Error storing TrailerMovement: " + e.getMessage(), e);
 		}
 	}
 
@@ -44,7 +49,8 @@ public class ContainerController {
 		try {
 			constructionMaterialsService.storeConstructionMaterials(requestData.getConstructionMaterials());
 			return "Data stored successfully!";
-		} catch (Exception e) {
+		}
+		catch (Exception e) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error storing materials: " + e.getMessage(), e);
 		}
 	}
@@ -54,8 +60,10 @@ public class ContainerController {
 		try {
 			containerStatusService.storeContainerStatus(requestData.getContainerStatus());
 			return "Data stored successfully!";
-		} catch (Exception e) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error storing container status: " + e.getMessage(), e);
+		}
+		catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+					"Error storing container status: " + e.getMessage(), e);
 		}
 	}
 
@@ -64,8 +72,10 @@ public class ContainerController {
 		try {
 			constructionSizeService.saveConstructionSize(requestData.getConstructionSize());
 			return "Data stored successfully!";
-		} catch (Exception e) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error storing construction size: " + e.getMessage(), e);
+		}
+		catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+					"Error storing construction size: " + e.getMessage(), e);
 		}
 	}
 
@@ -73,8 +83,10 @@ public class ContainerController {
 	public List<TrailerMovementDTO> getAllTrailerMovements() {
 		try {
 			return trailerMovementService.getAllTrailerMovements();
-		} catch (Exception e) {
-			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error retrieving trailer movements: " + e.getMessage(), e);
+		}
+		catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+					"Error retrieving trailer movements: " + e.getMessage(), e);
 		}
 	}
 
@@ -82,8 +94,10 @@ public class ContainerController {
 	public List<ConstructionMaterialsDTO> getAllConstructionMaterials() {
 		try {
 			return constructionMaterialsService.getAllConstructionMaterials();
-		} catch (Exception e) {
-			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error retrieving construction materials: " + e.getMessage(), e);
+		}
+		catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+					"Error retrieving construction materials: " + e.getMessage(), e);
 		}
 	}
 
@@ -91,8 +105,10 @@ public class ContainerController {
 	public List<ContainerStatusDTO> getAllContainerStatuses() {
 		try {
 			return containerStatusService.getAllContainerStatuses();
-		} catch (Exception e) {
-			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error retrieving container statuses: " + e.getMessage(), e);
+		}
+		catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+					"Error retrieving container statuses: " + e.getMessage(), e);
 		}
 	}
 
@@ -100,8 +116,10 @@ public class ContainerController {
 	public List<ConstructionSizeDTO> getAllConstructionSizes() {
 		try {
 			return constructionSizeService.getAllConstructionSizes();
-		} catch (Exception e) {
-			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error retrieving construction sizes: " + e.getMessage(), e);
+		}
+		catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+					"Error retrieving construction sizes: " + e.getMessage(), e);
 		}
 	}
 
@@ -109,7 +127,8 @@ public class ContainerController {
 	public Object deleteContainerStatus(@PathVariable Long id) {
 		try {
 			return containerStatusService.deleteContainerStatusById(id);
-		} catch (Exception e) {
+		}
+		catch (Exception e) {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Container status not found" + e.getMessage(), e);
 		}
 	}
@@ -118,8 +137,10 @@ public class ContainerController {
 	public Object deleteConstructionMaterial(@PathVariable Long id) {
 		try {
 			return constructionMaterialsService.deleteConstructionMaterialById(id);
-		} catch (Exception e) {
-			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Construction material not found " + e.getMessage(), e);
+		}
+		catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Construction material not found " + e.getMessage(),
+					e);
 		}
 	}
 
@@ -127,7 +148,8 @@ public class ContainerController {
 	public String deleteTrailerMovements(@PathVariable Long id) {
 		try {
 			return trailerMovementService.deleteTrailerMovementById(id);
-		} catch (Exception e) {
+		}
+		catch (Exception e) {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Trailer movement not found " + e.getMessage(), e);
 		}
 	}
@@ -136,9 +158,10 @@ public class ContainerController {
 	public Object deleteConstructionSize(@PathVariable Long id) {
 		try {
 			return constructionSizeService.deleteConstructionSizeById(id);
-		} catch (Exception e) {
+		}
+		catch (Exception e) {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Construction size not found " + e.getMessage(), e);
 		}
 	}
-}
 
+}

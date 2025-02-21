@@ -14,7 +14,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ContainerSettingsController {
 
-	final private ContainerSettingsService containerService;
+	private final ContainerSettingsService containerService;
 
 	@GetMapping("/grades")
 	public List<ContainerGradeDTO> getAllContainerGrades() {

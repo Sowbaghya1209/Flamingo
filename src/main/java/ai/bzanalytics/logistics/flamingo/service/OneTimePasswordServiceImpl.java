@@ -18,26 +18,22 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class OneTimePasswordServiceImpl implements OneTimePasswordService {
 
+	private final OneTimePasswordRepository oneTimePasswordRepository;
 
-	final private OneTimePasswordRepository oneTimePasswordRepository;
+	private final UserRepository userRepository;
 
-
-	final private UserRepository userRepository;
-
-
-	final private StatusRepository statusRepository;
-
+	private final StatusRepository statusRepository;
 
 	public boolean createOneTimePassword(UUID id, String oneTimePassword) {
 
 		try {
 
 			OneTimePassword otp = OneTimePassword.builder()
-					.userId(id)
-					.otp(oneTimePassword)
-					.registeredOn(new Timestamp(System.currentTimeMillis()))
-					.status(false)
-					.build();
+				.userId(id)
+				.otp(oneTimePassword)
+				.registeredOn(new Timestamp(System.currentTimeMillis()))
+				.status(false)
+				.build();
 			oneTimePasswordRepository.save(otp);
 			return true;
 		}
@@ -63,7 +59,7 @@ public class OneTimePasswordServiceImpl implements OneTimePasswordService {
 		// Mark the OTP as verified
 		otpRecord.setStatus(true);
 		oneTimePasswordRepository.save(otpRecord);
-		Optional<UserAccount> optionalUser =  userRepository.findByUserId(otpRecord.getUserId());
+		Optional<UserAccount> optionalUser = userRepository.findByUserId(otpRecord.getUserId());
 		UserAccount user = optionalUser.orElseThrow(() -> new RuntimeException("OTP not found"));
 		if (user != null) {
 			Status verifiedStatus = statusRepository.findByName("VERIFIED");

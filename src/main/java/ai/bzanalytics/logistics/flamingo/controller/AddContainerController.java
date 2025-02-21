@@ -15,7 +15,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AddContainerController {
 
-	final private ContainerService containerService;
+	private final ContainerService containerService;
 
 	@PostMapping("/add")
 	public String addContainer(@RequestBody ContainerDTO containerDTO) {

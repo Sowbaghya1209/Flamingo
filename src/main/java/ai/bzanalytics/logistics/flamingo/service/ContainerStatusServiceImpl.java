@@ -1,6 +1,5 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
-
 import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
 import ai.bzanalytics.logistics.flamingo.dto.ContainerStatusDTO;
 import ai.bzanalytics.logistics.flamingo.model.Container;
@@ -15,18 +14,15 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-
 @Service
 @RequiredArgsConstructor
 public class ContainerStatusServiceImpl implements ContainerStatusService {
 
+	private final ContainerStatusRepository containerStatusRepository;
 
-	final private ContainerStatusRepository containerStatusRepository;
-	final private ContainerRepository containerRepository;
-	final private ContainerService containerService;
+	private final ContainerRepository containerRepository;
 
-
-
+	private final ContainerService containerService;
 
 	public void storeContainerStatus(String statuses) {
 		try {
@@ -39,25 +35,22 @@ public class ContainerStatusServiceImpl implements ContainerStatusService {
 		}
 	}
 
-
 	public List<ContainerStatusDTO> getAllContainerStatuses() {
 		List<ContainerStatus> containerStatuses = containerStatusRepository.findAll();
 		return containerStatuses.stream()
-				.map(containerStatus -> new ContainerStatusDTO(containerStatus.getId(), containerStatus.getStatus()))
-				.collect(Collectors.toList());
+			.map(containerStatus -> new ContainerStatusDTO(containerStatus.getId(), containerStatus.getStatus()))
+			.collect(Collectors.toList());
 	}
-
 
 	// Get a specific container status by ID
 	public Optional<ContainerStatus> getContainerStatusById(Long id) {
 		return containerStatusRepository.findById(id);
 	}
 
-
 	public Object deleteContainerStatusById(Long id) {
 		if (containerStatusRepository.existsById(id)) {
 			ContainerStatus status = containerStatusRepository.findById(id)
-					.orElseThrow(() -> new RuntimeException("Container status not found"));
+				.orElseThrow(() -> new RuntimeException("Container status not found"));
 			List<Container> containersUsingStatus = containerRepository.findByStatus(status);
 			if (!containersUsingStatus.isEmpty()) {
 				List<ContainerDTO> containerDTOs = new ArrayList<>();
@@ -68,16 +61,11 @@ public class ContainerStatusServiceImpl implements ContainerStatusService {
 				return containerDTOs;
 			}
 
-
 			containerStatusRepository.deleteById(id);
 			return "Container status deleted successfully!";
 		}
 
-
 		return "Container status not found!";
 	}
-
-
-
 
 }

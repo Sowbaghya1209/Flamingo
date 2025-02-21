@@ -12,7 +12,7 @@ public interface UserRepository extends JpaRepository<UserAccount, Long> {
 
 	boolean existsByEmail(String email);
 
-	Optional <UserAccount> findByUserId(UUID userId);
+	Optional<UserAccount> findByUserId(UUID userId);
 
 	public Optional<UserAccount> findByEmail(String email);
 

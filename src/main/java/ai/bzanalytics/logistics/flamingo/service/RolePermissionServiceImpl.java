@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class RolePermissionServiceImpl implements RolePermissionService {
 
-	final private RoleRepository roleRepository;
+	private final RoleRepository roleRepository;
 
 	public void assignPermissionsToRole(Long roleId, RolePermissionDTO rolePermissionsDTO) {
 		Optional<RolePermission> roleOptional = roleRepository.findById(roleId);
@@ -42,18 +42,17 @@ public class RolePermissionServiceImpl implements RolePermissionService {
 			throw new IllegalArgumentException("Role already exists with name: " + rolePermissionsDTO.getRoleName());
 		}
 		RolePermission role = RolePermission.builder()
-				.roleName(rolePermissionsDTO.getRoleName())
-				.hasDashboardAccess(rolePermissionsDTO.isHasDashboardAccess())
-				.hasReportsAccess(rolePermissionsDTO.isHasReportsAccess())
-				.hasBillingAccess(rolePermissionsDTO.isHasBillingAccess())
-				.hasUserManagementAccess(rolePermissionsDTO.isHasUserManagementAccess())
-				.hasSettingsAccess(rolePermissionsDTO.isHasSettingsAccess())
-				.hasSupportAccess(rolePermissionsDTO.isHasSupportAccess())
-				.build();
+			.roleName(rolePermissionsDTO.getRoleName())
+			.hasDashboardAccess(rolePermissionsDTO.isHasDashboardAccess())
+			.hasReportsAccess(rolePermissionsDTO.isHasReportsAccess())
+			.hasBillingAccess(rolePermissionsDTO.isHasBillingAccess())
+			.hasUserManagementAccess(rolePermissionsDTO.isHasUserManagementAccess())
+			.hasSettingsAccess(rolePermissionsDTO.isHasSettingsAccess())
+			.hasSupportAccess(rolePermissionsDTO.isHasSupportAccess())
+			.build();
 		roleRepository.save(role);
 		return "Role with Permission saved successfully!";
 	}
-
 
 	public String deleteRolePermissionsById(Long id) {
 		if (roleRepository.existsById(id)) {
@@ -66,10 +65,11 @@ public class RolePermissionServiceImpl implements RolePermissionService {
 	public List<RolePermissionDTO> getAllRolesWithPermissions() {
 		List<RolePermission> rolePermissions = roleRepository.findAll();
 		return rolePermissions.stream()
-				.map(rolePermission -> new RolePermissionDTO(rolePermission.getId(),
-						rolePermission.getRoleName(),rolePermission.isHasDashboardAccess(),rolePermission.isHasReportsAccess(),rolePermission.isHasBillingAccess(),rolePermission.isHasUserManagementAccess(),rolePermission.isHasSettingsAccess(),rolePermission.isHasSupportAccess()))
-				.collect(Collectors.toList());
+			.map(rolePermission -> new RolePermissionDTO(rolePermission.getId(), rolePermission.getRoleName(),
+					rolePermission.isHasDashboardAccess(), rolePermission.isHasReportsAccess(),
+					rolePermission.isHasBillingAccess(), rolePermission.isHasUserManagementAccess(),
+					rolePermission.isHasSettingsAccess(), rolePermission.isHasSupportAccess()))
+			.collect(Collectors.toList());
 	}
-
 
 }

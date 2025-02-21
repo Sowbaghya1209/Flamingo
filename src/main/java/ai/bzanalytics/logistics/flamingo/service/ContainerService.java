@@ -17,4 +17,6 @@ public interface ContainerService {
 
 	public ContainerDTO mapToContainerDTO(Container container);
 
+	public Container mapToContainer(ContainerDTO containerDTO);
+
 }

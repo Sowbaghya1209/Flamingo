@@ -13,9 +13,9 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class GateInServiceImpl implements GateInService {
 
-	final private GateInRepository gateInRepository;
+	private final GateInRepository gateInRepository;
 
-	final private ContainerRepository containerRepository;
+	private final ContainerRepository containerRepository;
 
 	public void saveGateIn(GateInDTO gateInDTO) {
 		Container container = containerRepository.findByContainerId(gateInDTO.getContainerDTO().getContainerId())

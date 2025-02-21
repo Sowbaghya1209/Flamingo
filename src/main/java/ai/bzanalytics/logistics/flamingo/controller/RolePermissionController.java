@@ -14,27 +14,30 @@ import java.util.List;
 @RequiredArgsConstructor
 public class RolePermissionController {
 
-	final private RolePermissionService roleService;
+	private final RolePermissionService roleService;
 
 	@PostMapping("/create")
 	public String createRole(@RequestBody RolePermissionDTO rolePermissionsDTO) {
 		try {
 			return roleService.createRoleWithPermissions(rolePermissionsDTO);
 
-		} catch (Exception e) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Role already exists with name:: " + e.getMessage());
+		}
+		catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+					"Role already exists with name:: " + e.getMessage());
 		}
 	}
 
 	@PutMapping("/permissions/{roleId}")
 	public String assignPermissionsToRole(@PathVariable Long roleId,
-										  @RequestBody RolePermissionDTO rolePermissionsDTO) {
+			@RequestBody RolePermissionDTO rolePermissionsDTO) {
 
 		try {
 			roleService.assignPermissionsToRole(roleId, rolePermissionsDTO);
-			return "Permissions assigned successfully to role with ID: "+roleId;
+			return "Permissions assigned successfully to role with ID: " + roleId;
 
-		} catch (Exception e) {
+		}
+		catch (Exception e) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error assigning permissions: " + e.getMessage());
 		}
 	}
@@ -43,7 +46,8 @@ public class RolePermissionController {
 	public String deleteRolePermissionsById(@PathVariable Long roleId) {
 		try {
 			return roleService.deleteRolePermissionsById(roleId);
-		} catch (Exception e) {
+		}
+		catch (Exception e) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error deleting role: " + e.getMessage());
 		}
 
@@ -52,11 +56,11 @@ public class RolePermissionController {
 	@GetMapping
 	public List<RolePermissionDTO> getAllRolesWithPermissions() {
 		try {
-			return  roleService.getAllRolesWithPermissions();
-		} catch (Exception e) {
+			return roleService.getAllRolesWithPermissions();
+		}
+		catch (Exception e) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error getting all roles: " + e.getMessage());
 		}
 	}
-
 
 }

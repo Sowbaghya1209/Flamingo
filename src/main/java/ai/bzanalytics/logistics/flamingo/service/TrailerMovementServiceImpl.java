@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class TrailerMovementServiceImpl implements TrailerMovementService {
 
-	private TrailerMovementRepository trailerMovementRepository;
+	private final TrailerMovementRepository trailerMovementRepository;
 
 	public void storeTrailerMovement(String trailerMovements) {
 		try {
@@ -46,9 +46,8 @@ public class TrailerMovementServiceImpl implements TrailerMovementService {
 		return trailerMovementRepository.findById(id);
 	}
 
-	// Delete a trailer movement by ID
 	public String deleteTrailerMovementById(Long id) {
-		if (trailerMovementRepository.existsById(id)) {
+		if (!trailerMovementRepository.existsById(id)) {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Trailer movement not found!");
 		}
 		trailerMovementRepository.deleteById(id);

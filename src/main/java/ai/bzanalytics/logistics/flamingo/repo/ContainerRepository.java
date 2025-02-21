@@ -18,9 +18,7 @@ public interface ContainerRepository extends JpaRepository<Container, Long> {
 
 	List<Container> findByConstructionMaterial(ConstructionMaterials material);
 
-
 	List<Container> findBySize(ConstructionSize size);
-
 
 	List<Container> findByStatus(ContainerStatus status);
 

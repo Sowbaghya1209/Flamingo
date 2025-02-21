@@ -20,9 +20,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class BookingMasterServiceImpl implements BookingMasterService {
 
-	final private BookingMasterRepository bookingMasterRepository;
+	private final BookingMasterRepository bookingMasterRepository;
 
-	final private ConstructionSizeRepository constructionSizeRepository;
+	private final ConstructionSizeRepository constructionSizeRepository;
 
 	@Override
 	public String saveBookingMaster(BookingMasterDTO bookingMasterDTO) {
@@ -36,7 +36,7 @@ public class BookingMasterServiceImpl implements BookingMasterService {
 		bookingMasterRepository.deleteById(id);
 	}
 
-	private BookingMaster convertToEntity(BookingMasterDTO bookingMasterDTO) {
+	public BookingMaster convertToEntity(BookingMasterDTO bookingMasterDTO) {
 		BookingMaster bookingMaster = new BookingMaster();
 		bookingMaster.setCustomer(bookingMasterDTO.getCustomer());
 		bookingMaster.setBookingNo(bookingMasterDTO.getBookingNo());
@@ -63,7 +63,7 @@ public class BookingMasterServiceImpl implements BookingMasterService {
 		return bookingMaster;
 	}
 
-	private BookingMasterDTO convertToDto(BookingMaster bookingMaster) {
+	public BookingMasterDTO convertToDto(BookingMaster bookingMaster) {
 		BookingMasterDTO dto = new BookingMasterDTO();
 		dto.setCustomer(bookingMaster.getCustomer());
 		dto.setBookingNo(bookingMaster.getBookingNo());

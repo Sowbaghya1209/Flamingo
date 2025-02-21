@@ -1,6 +1,5 @@
 package ai.bzanalytics.logistics.flamingo.controller;
 
-
 import ai.bzanalytics.logistics.flamingo.dto.*;
 import ai.bzanalytics.logistics.flamingo.service.AccountService;
 import ai.bzanalytics.logistics.flamingo.utils.JwtUtil;
@@ -9,24 +8,19 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
-
 import java.util.Map;
 import java.util.UUID;
-
 
 @RestController
 @RequestMapping("/api/account")
 @RequiredArgsConstructor
 public class UserController {
 
-
-	final private AccountService accountService;
-
+	private final AccountService accountService;
 
 	@PostMapping("/create")
 	public Object createAccount(@RequestBody SignUp signUp) {
 		try {
-
 
 			if (signUp.getPassword().equals(signUp.getConfirmPassword())) {
 				return accountService.createAccount(signUp);
@@ -40,7 +34,6 @@ public class UserController {
 		}
 	}
 
-
 	@PostMapping("/verify-otp")
 	public String verifyOtp(@RequestBody OtpRequest otpRequest) {
 		try {
@@ -51,20 +44,15 @@ public class UserController {
 		}
 	}
 
-
-
-
-
-
 	@PostMapping("/register-organization-details")
 	public Object registerOrganizationDetails(@RequestHeader("Authorization") String authorizationHeader,
-											  @RequestBody OrganizationDetailsDTO orgDetailsDTO) {
+			@RequestBody OrganizationDetailsDTO orgDetailsDTO) {
 		try {
 			String token = authorizationHeader.replace("Bearer ", "");
 			Map<String, String> claims = JwtUtil.extractClaims(token);
-			System.out.println("claims : "+claims);
+			System.out.println("claims : " + claims);
 			UUID userId = UUID.fromString(claims.get("userId"));
-			System.out.println("userId : "+userId);
+			System.out.println("userId : " + userId);
 			return accountService.registerOrganizationDetails(userId, orgDetailsDTO);
 		}
 		catch (Exception e) {
@@ -72,9 +60,9 @@ public class UserController {
 		}
 	}
 
-
 	@PostMapping("/register-billing-details")
-	public String registerBillingDetails(@RequestHeader("Authorization") String authorizationHeader, @RequestBody BillingInfoDTO billingInfoDTO) {
+	public String registerBillingDetails(@RequestHeader("Authorization") String authorizationHeader,
+			@RequestBody BillingInfoDTO billingInfoDTO) {
 		try {
 			String token = authorizationHeader.replace("Bearer ", "");
 			Map<String, String> claims = JwtUtil.extractClaims(token);
@@ -90,9 +78,6 @@ public class UserController {
 		}
 	}
 
-
-
-
 	@PostMapping("/login")
 	public String loginUser(@RequestBody Login login) {
 		try {
@@ -103,19 +88,15 @@ public class UserController {
 		}
 	}
 
-
-
-
 	@GetMapping("/exists/{email}")
 	public boolean isUserExists(@PathVariable String email) {
 		try {
 			return accountService.isUserExists(email);
 		}
 		catch (Exception e) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error checking user existence: " + e.getMessage());
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+					"Error checking user existence: " + e.getMessage());
 		}
 	}
 
-
 }
-

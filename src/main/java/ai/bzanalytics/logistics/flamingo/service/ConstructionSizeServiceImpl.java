@@ -1,6 +1,5 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
-
 import ai.bzanalytics.logistics.flamingo.dto.ConstructionSizeDTO;
 import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
 import ai.bzanalytics.logistics.flamingo.model.ConstructionMaterials;
@@ -12,22 +11,20 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-
 @Service
 @RequiredArgsConstructor
 public class ConstructionSizeServiceImpl implements ConstructionSizeService {
 
+	private final ConstructionSizeRepository constructionSizeRepository;
 
-	final private ConstructionSizeRepository constructionSizeRepository;
-	final private ContainerRepository containerRepository;
-	final private ContainerService containerService;
+	private final ContainerRepository containerRepository;
 
+	private final ContainerService containerService;
 
 	public void saveConstructionSize(String sizes) {
 		try {
@@ -40,31 +37,27 @@ public class ConstructionSizeServiceImpl implements ConstructionSizeService {
 		}
 	}
 
-
 	// Get all construction sizes and convert them to DTOs
 	public List<ConstructionSizeDTO> getAllConstructionSizes() {
 		// Fetch all construction sizes from the database
 		List<ConstructionSize> constructionSizes = constructionSizeRepository.findAll();
 
-
 		// Convert each ConstructionSize to ConstructionSizeDTO
 		return constructionSizes.stream()
-				.map(constructionSize -> new ConstructionSizeDTO(constructionSize.getId(), constructionSize.getSize()))
-				.collect(Collectors.toList());
+			.map(constructionSize -> new ConstructionSizeDTO(constructionSize.getId(), constructionSize.getSize()))
+			.collect(Collectors.toList());
 	}
-
 
 	// Get a specific construction size by ID
 	public Optional<ConstructionSize> getConstructionSizeById(Long id) {
 		return constructionSizeRepository.findById(id);
 	}
 
-
 	public Object deleteConstructionSizeById(Long id) {
 		// Check if the construction size exists
 		if (constructionSizeRepository.existsById(id)) {
 			ConstructionSize size = constructionSizeRepository.findById(id)
-					.orElseThrow(() -> new RuntimeException("Construction size not found"));
+				.orElseThrow(() -> new RuntimeException("Construction size not found"));
 			List<Container> containersUsingSize = containerRepository.findBySize(size);
 			if (!containersUsingSize.isEmpty()) {
 				List<ContainerDTO> containerDTOs = new ArrayList<>();
@@ -73,7 +66,6 @@ public class ConstructionSizeServiceImpl implements ConstructionSizeService {
 					containerDTOs.add(containerDTO);
 				}
 
-
 				return containerDTOs;
 			}
 			constructionSizeRepository.deleteById(id);
@@ -81,6 +73,5 @@ public class ConstructionSizeServiceImpl implements ConstructionSizeService {
 		}
 		return "Construction size not found!";
 	}
-
 
 }

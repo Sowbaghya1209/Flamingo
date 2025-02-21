@@ -47,5 +47,4 @@ public class OrganizationDetails {
 	@JoinColumn(name = "billing_address_info_id", referencedColumnName = "id")
 	private BillingAddressInfo billingAddressInfo;
 
-
 }

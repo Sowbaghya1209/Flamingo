@@ -15,50 +15,57 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class AdminController {
 
-    final private AdminService adminService;
+	private final AdminService adminService;
 
-    @PostMapping("/save")
-    public String createUser(@RequestBody AdminDTO adminDTO) {
-        try {
-            return adminService.createUser(adminDTO);
-        } catch (Exception e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error creating User: " + e.getMessage());
-        }
-    }
-    @PutMapping("/edit")
-    public String editUser(@RequestBody AdminDTO details) {
-        try {
-            return adminService.editUser(details);
-        } catch (Exception e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error editing user: " + e.getMessage());
-        }
-    }
+	@PostMapping("/save")
+	public String createUser(@RequestBody AdminDTO adminDTO) {
+		try {
+			return adminService.createUser(adminDTO);
+		}
+		catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error creating User: " + e.getMessage());
+		}
+	}
 
-    @GetMapping("/search/{userId}")
-    public AdminDTO searchUser(@PathVariable UUID userId) {
-        try {
-            return adminService.searchUserById(userId);
-        } catch (Exception e) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found with userId: " + userId);
-        }
-    }
+	@PutMapping("/edit")
+	public String editUser(@RequestBody AdminDTO details) {
+		try {
+			return adminService.editUser(details);
+		}
+		catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error editing user: " + e.getMessage());
+		}
+	}
 
-    @DeleteMapping("/delete/{userId}")
-    public String deleteUser(@PathVariable UUID userId) {
-        try {
-            return adminService.deleteUser(userId);
-        } catch (Exception e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error deleting user with userId: " + userId);
-        }
-    }
+	@GetMapping("/search/{userId}")
+	public AdminDTO searchUser(@PathVariable UUID userId) {
+		try {
+			return adminService.searchUserById(userId);
+		}
+		catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found with userId: " + userId);
+		}
+	}
 
-    @GetMapping("/all")
-    public List<AdminDTO> getAllUsers() {
-        try {
-            return adminService.getAllUsers();
-        } catch (Exception e) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error fetching users: " + e.getMessage());
-        }
-    }
+	@DeleteMapping("/delete/{userId}")
+	public String deleteUser(@PathVariable UUID userId) {
+		try {
+			return adminService.deleteUser(userId);
+		}
+		catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error deleting user with userId: " + userId);
+		}
+	}
+
+	@GetMapping("/all")
+	public List<AdminDTO> getAllUsers() {
+		try {
+			return adminService.getAllUsers();
+		}
+		catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+					"Error fetching users: " + e.getMessage());
+		}
+	}
 
 }

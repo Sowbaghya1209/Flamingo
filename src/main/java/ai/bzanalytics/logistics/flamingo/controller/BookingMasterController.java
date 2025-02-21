@@ -12,7 +12,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class BookingMasterController {
 
-	final private BookingMasterService bookingMasterService;
+	private final BookingMasterService bookingMasterService;
 
 	@PostMapping("/save")
 	public String createBookingMaster(@RequestBody BookingMasterDTO bookingMasterDTO) {

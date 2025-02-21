@@ -17,17 +17,17 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ContainerServiceImpl implements ContainerService {
 
-	final private ContainerGradeRepository gradeRepository;
+	private final ContainerGradeRepository gradeRepository;
 
-	final private ConstructionSizeRepository sizeRepository;
+	private final ConstructionSizeRepository sizeRepository;
 
-	final private ConstructionMaterialRepository constructionMaterialRepository;
+	private final ConstructionMaterialRepository constructionMaterialRepository;
 
-	final private ContainerStatusRepository statusRepository;
+	private final ContainerStatusRepository statusRepository;
 
-	final private ContainerDamageTypeRepository damageTypeRepository;
+	private final ContainerDamageTypeRepository damageTypeRepository;
 
-	final private ContainerRepository containerRepository;
+	private final ContainerRepository containerRepository;
 
 	public String addContainer(ContainerDTO containerDTO) {
 		ConstructionSize size = sizeRepository.findBySize(containerDTO.getSize())
@@ -44,20 +44,7 @@ public class ContainerServiceImpl implements ContainerService {
 
 		ContainerDamageType damageType = damageTypeRepository.findByDamageType(containerDTO.getDamageType())
 			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Damage Type not found"));
-		Container container = new Container();
-		container.setContainerId(containerDTO.getContainerId());
-		container.setVendorName(containerDTO.getVendorName());
-		container.setManufacturedDate(containerDTO.getManufacturedDate());
-		container.setCscDetail(containerDTO.getCscDetail());
-		container.setSize(size);
-		container.setConstructionMaterial(constructionMaterial);
-		container.setStatus(status);
-		container.setDamageType(damageType);
-		container.setGrade(grade);
-		container.setSuitableCargo(containerDTO.getSuitableCargo());
-		container.setGrossWeight(containerDTO.getGrossWeight());
-		container.setTireWeight(containerDTO.getTireWeight());
-		container.setCha(containerDTO.getCha());
+		Container container = mapToContainer(containerDTO);
 		containerRepository.save(container);
 		return "Saved successfully";
 	}
@@ -122,6 +109,43 @@ public class ContainerServiceImpl implements ContainerService {
 		dto.setCha(container.getCha());
 
 		return dto;
+	}
+
+	public Container mapToContainer(ContainerDTO containerDTO) {
+		Container container = new Container();
+		container.setContainerId(containerDTO.getContainerId());
+		container.setVendorName(containerDTO.getVendorName());
+		container.setManufacturedDate(containerDTO.getManufacturedDate());
+		container.setCscDetail(containerDTO.getCscDetail());
+
+		// Convert each DTO property to the model
+		ConstructionSize size = sizeRepository.findBySize(containerDTO.getSize())
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Size not found"));
+		container.setSize(size);
+
+		ConstructionMaterials constructionMaterial = constructionMaterialRepository
+			.findByMaterial(containerDTO.getConstructionMaterial())
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Construction material not found"));
+		container.setConstructionMaterial(constructionMaterial);
+
+		ContainerStatus status = statusRepository.findByStatus(containerDTO.getStatus())
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Status not found"));
+		container.setStatus(status);
+
+		ContainerGrade grade = gradeRepository.findByContainerGrade(containerDTO.getGrade())
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Grade not found"));
+		container.setGrade(grade);
+
+		ContainerDamageType damageType = damageTypeRepository.findByDamageType(containerDTO.getDamageType())
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Damage Type not found"));
+		container.setDamageType(damageType);
+
+		container.setSuitableCargo(containerDTO.getSuitableCargo());
+		container.setGrossWeight(containerDTO.getGrossWeight());
+		container.setTireWeight(containerDTO.getTireWeight());
+		container.setCha(containerDTO.getCha());
+
+		return container;
 	}
 
 }

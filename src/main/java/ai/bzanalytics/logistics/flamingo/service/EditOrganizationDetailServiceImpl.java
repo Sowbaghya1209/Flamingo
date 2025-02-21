@@ -1,34 +1,25 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
-
 import ai.bzanalytics.logistics.flamingo.dto.OrganizationDetailsDTO;
-import ai.bzanalytics.logistics.flamingo.dto.UserDetails;
 import ai.bzanalytics.logistics.flamingo.model.OrganizationDetails;
 import ai.bzanalytics.logistics.flamingo.model.UserAccount;
-import ai.bzanalytics.logistics.flamingo.model.UserInfo;
 import ai.bzanalytics.logistics.flamingo.repo.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-
 import java.util.Optional;
-
 
 @Service
 @RequiredArgsConstructor
 public class EditOrganizationDetailServiceImpl implements EditOrganizationDetailService {
 
-
-	final private UserRepository repository;
-
+	private final UserRepository repository;
 
 	@Override
 	public boolean updateOrganization(String email, OrganizationDetailsDTO editDetails) {
 		// Find the user account by email
 		Optional<UserAccount> optionalUser = repository.findByEmail(email);
 		UserAccount userAccount = optionalUser.orElseThrow(() -> new RuntimeException("User not found"));
-
 
 		// If the user exists, proceed to update the profile info
 		if (userAccount != null) {
@@ -39,7 +30,6 @@ public class EditOrganizationDetailServiceImpl implements EditOrganizationDetail
 			if (editDetails.getCompanyEmail() != null) {
 				organizationDetails.setCompanyEmail(editDetails.getCompanyEmail());
 			}
-
 
 			if (editDetails.getGSTIN() != null) {
 				organizationDetails.setGSTIN(editDetails.getGSTIN());
@@ -66,38 +56,30 @@ public class EditOrganizationDetailServiceImpl implements EditOrganizationDetail
 				organizationDetails.setCountry(editDetails.getCountry());
 			}
 
-
 			if (editDetails.getCompanyPhNo() != null) {
 				organizationDetails.setCompanyPhNo(editDetails.getCompanyPhNo());
 			}
-
 
 			// Save the updated UserInfo object
 			repository.save(userAccount); // Ensure that the `userAccount` and `userInfo`
 			// are properly linked in the repository
 
-
 			return true;
 		}
 
-
 		return false; // Return false if the user with the given email doesn't exist
 	}
-
 
 	public OrganizationDetailsDTO getOrganizationDetails(String email) {
 		// Find the user account by email
 		Optional<UserAccount> optionalUser = repository.findByEmail(email);
 		UserAccount userAccount = optionalUser.orElseThrow(() -> new RuntimeException("User not found"));
 
-
 		OrganizationDetails organizationDetails = userAccount.getOrganizationDetails();
-
 
 		if (organizationDetails == null) {
 			throw new RuntimeException("Organization details not found for this user");
 		}
-
 
 		// Map entity to DTO (without builder)
 		OrganizationDetailsDTO dto = new OrganizationDetailsDTO();
@@ -112,9 +94,7 @@ public class EditOrganizationDetailServiceImpl implements EditOrganizationDetail
 		dto.setCompanyPhNo(organizationDetails.getCompanyPhNo());
 		dto.setCountry(organizationDetails.getCountry());
 
-
 		return dto;
 	}
-
 
 }

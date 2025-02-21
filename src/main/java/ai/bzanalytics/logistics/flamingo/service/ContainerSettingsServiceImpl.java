@@ -26,15 +26,15 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ContainerSettingsServiceImpl implements ContainerSettingsService {
 
-	final private ContainerGradeRepository containerGradeRepository;
+	private final ContainerGradeRepository containerGradeRepository;
 
-	final private ContainerDamageTypeRepository containerDamageTypeRepository;
+	private final ContainerDamageTypeRepository containerDamageTypeRepository;
 
-	final private ContainerMoveTypeRepository containerMoveTypeRepository;
+	private final ContainerMoveTypeRepository containerMoveTypeRepository;
 
-	final private ContainerRepository containerRepository;
+	private final ContainerRepository containerRepository;
 
-	final private ContainerService containerService;
+	private final ContainerService containerService;
 
 	public List<ContainerGradeDTO> getAllContainerGrades() {
 		return containerGradeRepository.findAll().stream().map(containerGrade -> {
