@@ -1,6 +1,7 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
 import ai.bzanalytics.logistics.flamingo.dto.OrganizationDetailsDTO;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.OrganizationDetails;
 import ai.bzanalytics.logistics.flamingo.model.UserAccount;
 import ai.bzanalytics.logistics.flamingo.repo.UserRepository;
@@ -17,11 +18,10 @@ public class EditOrganizationDetailServiceImpl implements EditOrganizationDetail
 
 	@Override
 	public boolean updateOrganization(String email, OrganizationDetailsDTO editDetails) {
-		// Find the user account by email
-		Optional<UserAccount> optionalUser = repository.findByEmail(email);
-		UserAccount userAccount = optionalUser.orElseThrow(() -> new RuntimeException("User not found"));
 
-		// If the user exists, proceed to update the profile info
+		Optional<UserAccount> optionalUser = repository.findByEmail(email);
+		UserAccount userAccount = optionalUser.orElseThrow(() -> new NotFoundException("User not found"));
+
 		if (userAccount != null) {
 			OrganizationDetails organizationDetails = userAccount.getOrganizationDetails();
 			if (editDetails.getCompanyName() != null) {
@@ -60,18 +60,16 @@ public class EditOrganizationDetailServiceImpl implements EditOrganizationDetail
 				organizationDetails.setCompanyPhNo(editDetails.getCompanyPhNo());
 			}
 
-			// Save the updated UserInfo object
-			repository.save(userAccount); // Ensure that the `userAccount` and `userInfo`
-			// are properly linked in the repository
+			repository.save(userAccount);
 
 			return true;
 		}
 
-		return false; // Return false if the user with the given email doesn't exist
+		return false;
 	}
 
 	public OrganizationDetailsDTO getOrganizationDetails(String email) {
-		// Find the user account by email
+
 		Optional<UserAccount> optionalUser = repository.findByEmail(email);
 		UserAccount userAccount = optionalUser.orElseThrow(() -> new RuntimeException("User not found"));
 
@@ -81,7 +79,6 @@ public class EditOrganizationDetailServiceImpl implements EditOrganizationDetail
 			throw new RuntimeException("Organization details not found for this user");
 		}
 
-		// Map entity to DTO (without builder)
 		OrganizationDetailsDTO dto = new OrganizationDetailsDTO();
 		dto.setCompanyName(organizationDetails.getCompanyName());
 		dto.setCompanyEmail(organizationDetails.getCompanyEmail());

@@ -4,6 +4,7 @@ import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
 import ai.bzanalytics.logistics.flamingo.dto.ContainerDamageTypeDTO;
 import ai.bzanalytics.logistics.flamingo.dto.ContainerGradeDTO;
 import ai.bzanalytics.logistics.flamingo.dto.ContainerMoveTypeDTO;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.Container;
 import ai.bzanalytics.logistics.flamingo.model.ContainerDamageType;
 import ai.bzanalytics.logistics.flamingo.model.ContainerGrade;
@@ -82,7 +83,7 @@ public class ContainerSettingsServiceImpl implements ContainerSettingsService {
 			return "Container grade deleted successfully!";
 		}
 
-		return "Container grade not found!";
+		throw new NotFoundException("Container grade not found!");
 	}
 
 	public Object deleteContainerDamageTypeById(Long id) {
@@ -103,7 +104,7 @@ public class ContainerSettingsServiceImpl implements ContainerSettingsService {
 			containerDamageTypeRepository.deleteById(id);
 			return "Container damage type deleted successfully";
 		}
-		return "Container damage type not found!";
+		throw new NotFoundException("Container damage type not found!");
 	}
 
 	public String deleteContainerMoveTypeById(Long id) {
@@ -124,7 +125,7 @@ public class ContainerSettingsServiceImpl implements ContainerSettingsService {
 			containerGradeRepository.save(containerGrade);
 			return "Container grade saved successfully";
 		}
-		return "Container grade already present";
+		throw new NotFoundException("Container grade already present");
 	}
 
 	public String saveContainerDamageType(ContainerDamageTypeDTO containerDamageTypeDTO) {
@@ -136,7 +137,7 @@ public class ContainerSettingsServiceImpl implements ContainerSettingsService {
 			containerDamageTypeRepository.save(containerDamageType);
 			return "Container damage type saved successfully";
 		}
-		return "Container damage type already present";
+		throw new NotFoundException("Container damage type already present");
 	}
 
 	public String saveContainerMoveType(ContainerMoveTypeDTO containerMoveTypeDTO) {
@@ -148,7 +149,7 @@ public class ContainerSettingsServiceImpl implements ContainerSettingsService {
 			containerMoveTypeRepository.save(containerMoveType);
 			return "Container move type saved successfully";
 		}
-		return "Container move type already present";
+		throw new NotFoundException("Container move type already present");
 	}
 
 }

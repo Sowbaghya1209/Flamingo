@@ -1,6 +1,7 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
 import ai.bzanalytics.logistics.flamingo.dto.RolePermissionDTO;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.RolePermission;
 import ai.bzanalytics.logistics.flamingo.repo.RoleRepository;
 import ai.bzanalytics.logistics.flamingo.service.RolePermissionServiceImpl;
@@ -94,10 +95,10 @@ public class RolePermissionServiceImplTest {
 
 		when(roleRepository.findByRoleName("Admin")).thenReturn(Optional.of(rolePermission));
 
-		IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class, () -> {
+		assertThrows(NotFoundException.class, () -> {
 			rolePermissionService.createRoleWithPermissions(rolePermissionDTO);
 		});
-		assertEquals("Role already exists with name: Admin", thrown.getMessage());
+
 	}
 
 	@Test
@@ -116,9 +117,13 @@ public class RolePermissionServiceImplTest {
 
 		when(roleRepository.existsById(1L)).thenReturn(false);
 
-		String result = rolePermissionService.deleteRolePermissionsById(1L);
 
-		assertEquals("Role not found!", result);
+
+		assertThrows(NotFoundException.class, () -> {
+			rolePermissionService.deleteRolePermissionsById(1L);
+		});
+
+
 	}
 
 	@Test

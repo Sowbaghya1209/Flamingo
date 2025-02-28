@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
 import ai.bzanalytics.logistics.flamingo.dto.GateOutDTO;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.Container;
 import ai.bzanalytics.logistics.flamingo.model.GateOut;
 import ai.bzanalytics.logistics.flamingo.repo.ContainerRepository;
@@ -13,6 +14,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.*;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 class GateOutServiceImplTest {
@@ -33,6 +36,19 @@ class GateOutServiceImplTest {
 		MockitoAnnotations.openMocks(this);
 		ContainerDTO dto = new ContainerDTO();
 		dto.setContainerId("c123");
+
+
+		ContainerDTO containerDTO1 = new ContainerDTO();
+		containerDTO1.setContainerId("c123");
+
+		ContainerDTO containerDTO2 = new ContainerDTO();
+		containerDTO2.setContainerId("c124");
+
+		List<ContainerDTO> containerDTOList = new ArrayList<>();
+		containerDTOList.add(containerDTO1);
+		containerDTOList.add(containerDTO2);
+
+
 		gateOutDTO = GateOutDTO.builder()
 			.vesselName("Vessel123")
 			.voyageNumber("V123")
@@ -52,8 +68,7 @@ class GateOutServiceImplTest {
 			.movement("Movement A")
 			.remark("Remark A")
 			.leasingReleaseNo("LeasingRelease1")
-			.onHireCustomer("Customer A")
-			.containerDTO(dto)
+			.onHireCustomer("Customer A").containerDTOList(containerDTOList)
 			.build();
 	}
 
@@ -74,10 +89,11 @@ class GateOutServiceImplTest {
 	void testSaveGateOutData_ContainerNotFound() {
 		when(containerRepository.findByContainerId(anyString())).thenReturn(Optional.empty());
 
-		String result = gateOutService.saveGateOutData(gateOutDTO);
 
-		assertEquals("Error: Container not found!", result);
-		verify(gateOutRepository, times(0)).save(any(GateOut.class));
+		assertThrows(NotFoundException.class, () -> {
+			gateOutService.saveGateOutData(gateOutDTO);
+		});
+
 	}
 
 }

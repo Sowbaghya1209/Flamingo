@@ -1,6 +1,7 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
 import ai.bzanalytics.logistics.flamingo.dto.AdminDTO;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.RolePermission;
 import ai.bzanalytics.logistics.flamingo.model.Status;
 import ai.bzanalytics.logistics.flamingo.model.UserAccount;
@@ -85,9 +86,11 @@ class AdminServiceImplTest {
 	@Test
 	void testCreateUser_EmailAlreadyExists() {
 		when(userRepository.findByEmail(adminDTO.getEmail())).thenReturn(Optional.of(userAccount));
-		String result = adminService.createUser(adminDTO);
 
-		assertEquals("Error: Email already exists!", result);
+		assertThrows(NotFoundException.class, () -> {
+			adminService.createUser(adminDTO);
+		});
+
 		verify(userRepository, never()).save(any(UserAccount.class));
 	}
 
@@ -107,9 +110,10 @@ class AdminServiceImplTest {
 
 		when(userRepository.findByEmail(adminDTO.getEmail())).thenReturn(Optional.empty());
 
-		String result = adminService.editUser(adminDTO);
-
-		assertEquals("Error: User not found!", result);
+		// Act & Assert
+		assertThrows(NotFoundException.class, () -> {
+			adminService.editUser(adminDTO);
+		});
 		verify(userRepository, never()).save(any(UserAccount.class));
 	}
 
@@ -154,9 +158,11 @@ class AdminServiceImplTest {
 		UUID userId = UUID.randomUUID();
 		when(userRepository.findByUserId(userId)).thenReturn(Optional.empty());
 
-		String result = adminService.deleteUser(userId);
 
-		assertEquals("Error: User not found!", result);
+		assertThrows(NotFoundException.class, () -> {
+			adminService.deleteUser(userId);
+		});
+
 		verify(userRepository, never()).delete(any(UserAccount.class));
 	}
 

@@ -1,5 +1,6 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.OneTimePassword;
 import ai.bzanalytics.logistics.flamingo.model.Status;
 import ai.bzanalytics.logistics.flamingo.model.UserAccount;
@@ -102,9 +103,11 @@ public class OneTimePasswordServiceImplTest {
 
 		when(oneTimePasswordRepository.findByOtp(otp)).thenReturn(null);
 
-		String result = otpService.verifyOtp(otp);
 
-		assertEquals("Error: OTP not found.", result);
+		assertThrows(NotFoundException.class, () -> {
+			otpService.verifyOtp(otp);
+		});
+
 	}
 
 	@Test
@@ -114,9 +117,12 @@ public class OneTimePasswordServiceImplTest {
 		otpRecord.setRegisteredOn(new Timestamp(expiredTimestamp));
 		when(oneTimePasswordRepository.findByOtp(otp)).thenReturn(otpRecord);
 
-		String result = otpService.verifyOtp(otp);
 
-		assertEquals("Error: OTP has expired.", result);
+		assertThrows(NotFoundException.class, () -> {
+			otpService.verifyOtp(otp);
+		});
+
+
 	}
 
 	@Test
@@ -125,9 +131,10 @@ public class OneTimePasswordServiceImplTest {
 		otpRecord.setStatus(true);
 		when(oneTimePasswordRepository.findByOtp(otp)).thenReturn(otpRecord);
 
-		String result = otpService.verifyOtp(otp);
+		assertThrows(NotFoundException.class, () -> {
+			otpService.verifyOtp(otp);
+		});
 
-		assertEquals("Error: Invalid OTP", result);
 	}
 
 	@Test

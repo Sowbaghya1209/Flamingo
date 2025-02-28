@@ -2,6 +2,7 @@ package ai.bzanalytics.logistics.flamingo.service;
 
 import ai.bzanalytics.logistics.flamingo.dto.SignUp;
 import ai.bzanalytics.logistics.flamingo.dto.UserDetails;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.UserAccount;
 import ai.bzanalytics.logistics.flamingo.repo.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +20,7 @@ public class EditProfileServiceImpl implements EditProfileService {
 	public boolean updateProfile(String email, SignUp editDetails) {
 
 		Optional<UserAccount> optionalUser = repository.findByEmail(email);
-		UserAccount userAccount = optionalUser.orElseThrow(() -> new RuntimeException("User not found"));
+		UserAccount userAccount = optionalUser.orElseThrow(() -> new NotFoundException("User not found"));
 		if (userAccount != null) {
 			if (email != null) {
 				userAccount.setEmail(email);
@@ -40,7 +41,7 @@ public class EditProfileServiceImpl implements EditProfileService {
 
 	public boolean updateUserAccount(String email, SignUp editDetails) {
 		Optional<UserAccount> optionalUser = repository.findByEmail(email);
-		UserAccount userAccount = optionalUser.orElseThrow(() -> new RuntimeException("User not found"));
+		UserAccount userAccount = optionalUser.orElseThrow(() -> new NotFoundException("User not found"));
 		if (userAccount != null) {
 			userAccount.setPassword(editDetails.getPassword());
 			repository.save(userAccount);
@@ -51,7 +52,7 @@ public class EditProfileServiceImpl implements EditProfileService {
 
 	public SignUp getUserProfile(String email) {
 		Optional<UserAccount> optionalUser = repository.findByEmail(email);
-		UserAccount userAccount = optionalUser.orElseThrow(() -> new RuntimeException("User not found"));
+		UserAccount userAccount = optionalUser.orElseThrow(() -> new NotFoundException("User not found"));
 		SignUp dto = new SignUp();
 		dto.setUserId(userAccount.getUserId());
 		dto.setEmail(userAccount.getEmail());
@@ -61,7 +62,7 @@ public class EditProfileServiceImpl implements EditProfileService {
 
 	public UserDetails getUserDetails(String email) {
 		Optional<UserAccount> optionalUser = repository.findByEmail(email);
-		UserAccount userAccount = optionalUser.orElseThrow(() -> new RuntimeException("User not found"));
+		UserAccount userAccount = optionalUser.orElseThrow(() -> new NotFoundException("User not found"));
 		UserDetails dto = new UserDetails();
 		if (userAccount != null) {
 			dto.setFirstName(userAccount.getFirstName());

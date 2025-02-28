@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -15,13 +16,12 @@ import java.time.LocalDateTime;
 @Builder
 public class GateOutDTO {
 
-	private ContainerDTO containerDTO;
+	private List<ContainerDTO> containerDTOList;
 
 	private String vesselName;
 
 	private String voyageNumber;
 
-	@JsonFormat(pattern = "dd-MM-yyyy")
 	private LocalDate gateOutDate;
 
 	private String stuffing;

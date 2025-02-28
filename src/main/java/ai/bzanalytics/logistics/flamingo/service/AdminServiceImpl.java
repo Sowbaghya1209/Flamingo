@@ -1,6 +1,7 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
 import ai.bzanalytics.logistics.flamingo.dto.AdminDTO;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.*;
 import ai.bzanalytics.logistics.flamingo.repo.RoleRepository;
 import ai.bzanalytics.logistics.flamingo.repo.StatusRepository;
@@ -29,7 +30,7 @@ public class AdminServiceImpl implements AdminService {
 	public String createUser(AdminDTO details) {
 		Optional<UserAccount> optionalUser = userRepository.findByEmail(details.getEmail());
 		if (optionalUser.isPresent()) {
-			return "Error: Email already exists!";
+			throw new NotFoundException("User not found");
 		}
 		else {
 			UserAccount userAccount = new UserAccount();
@@ -54,7 +55,7 @@ public class AdminServiceImpl implements AdminService {
 		Optional<UserAccount> optionalUser = userRepository.findByEmail(details.getEmail());
 
 		if (optionalUser.isEmpty()) {
-			return "Error: User not found!";
+			throw new NotFoundException("User not found");
 		}
 
 		UserAccount userAccount = optionalUser.get();
@@ -73,7 +74,7 @@ public class AdminServiceImpl implements AdminService {
 
 		Optional<UserAccount> optionalUser = userRepository.findByUserId(userId);
 		if (optionalUser.isEmpty()) {
-			throw new RuntimeException("Error: User not found!");
+			throw new NotFoundException("User not found");
 		}
 		UserAccount userAccount = optionalUser.get();
 		AdminDTO adminDTO = new AdminDTO();
@@ -89,7 +90,7 @@ public class AdminServiceImpl implements AdminService {
 	public String deleteUser(UUID userId) {
 		Optional<UserAccount> optionalUser = userRepository.findByUserId(userId);
 		if (optionalUser.isEmpty()) {
-			return "Error: User not found!";
+			throw new NotFoundException("User not found");
 		}
 		userRepository.delete(optionalUser.get());
 		return "User deleted successfully!";

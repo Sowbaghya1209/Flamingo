@@ -7,6 +7,7 @@ import org.aspectj.bridge.IMessage;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -78,6 +79,6 @@ public class GateInDTO {
 
 	private String prevOnHireLoc;
 
-	private ContainerDTO containerDTO;
+	private List<ContainerDTO> containerDTOList;
 
 }

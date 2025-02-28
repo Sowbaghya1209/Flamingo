@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Date;
+import java.util.List;
 
 @Entity
 @Data
@@ -89,8 +90,7 @@ public class GateIn {
 	@Column(name = "prev_on_hire_loc")
 	private String prevOnHireLoc;
 
-	@ManyToOne
-	@JoinColumn(name = "container_id")
-	private Container container;
+	@OneToMany(mappedBy = "gateIn")
+	private List<Container> containerList;
 
 }

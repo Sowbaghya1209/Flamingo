@@ -2,6 +2,7 @@ package ai.bzanalytics.logistics.flamingo.service;
 
 import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
 import ai.bzanalytics.logistics.flamingo.dto.ContainerStatusDTO;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.Container;
 import ai.bzanalytics.logistics.flamingo.model.ContainerStatus;
 import ai.bzanalytics.logistics.flamingo.repo.ContainerRepository;
@@ -65,7 +66,7 @@ public class ContainerStatusServiceImpl implements ContainerStatusService {
 			return "Container status deleted successfully!";
 		}
 
-		return "Container status not found!";
+		throw new NotFoundException("Container status not found!");
 	}
 
 }

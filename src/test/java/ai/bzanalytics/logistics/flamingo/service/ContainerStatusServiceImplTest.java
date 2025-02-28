@@ -1,6 +1,7 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
 import ai.bzanalytics.logistics.flamingo.dto.ContainerStatusDTO;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.Container;
 import ai.bzanalytics.logistics.flamingo.model.ContainerStatus;
 import ai.bzanalytics.logistics.flamingo.repo.ContainerRepository;
@@ -123,9 +124,10 @@ public class ContainerStatusServiceImplTest {
 	public void testDeleteContainerStatusById_ContainerStatusNotFound() {
 		when(containerStatusRepository.existsById(999L)).thenReturn(false);
 
-		String result = (String) containerStatusService.deleteContainerStatusById(999L);
+		assertThrows(NotFoundException.class, () -> {
+			containerStatusService.deleteContainerStatusById(999L);
+		});
 
-		assertEquals("Container status not found!", result);
 	}
 
 	@Test

@@ -2,6 +2,7 @@ package ai.bzanalytics.logistics.flamingo.service;
 
 import ai.bzanalytics.logistics.flamingo.dto.ConstructionMaterialsDTO;
 import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.ConstructionMaterials;
 import ai.bzanalytics.logistics.flamingo.model.Container;
 import ai.bzanalytics.logistics.flamingo.repo.ConstructionMaterialRepository;
@@ -53,7 +54,7 @@ public class ConstructionMaterialServiceImpl implements ConstructionMaterialServ
 	public Object deleteConstructionMaterialById(Long id) {
 		if (constructionMaterialRepository.existsById(id)) {
 			ConstructionMaterials material = constructionMaterialRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("Construction material not found"));
+				.orElseThrow(() -> new NotFoundException("Construction material not found"));
 			List<Container> containersUsingMaterial = containerRepository.findByConstructionMaterial(material);
 			if (!containersUsingMaterial.isEmpty()) {
 				List<ContainerDTO> containerDTOs = new ArrayList<>();
@@ -67,7 +68,7 @@ public class ConstructionMaterialServiceImpl implements ConstructionMaterialServ
 			return "Construction material deleted successfully!";
 		}
 
-		return "Construction material not found!";
+		throw new NotFoundException("Construction material not found!");
 	}
 
 }

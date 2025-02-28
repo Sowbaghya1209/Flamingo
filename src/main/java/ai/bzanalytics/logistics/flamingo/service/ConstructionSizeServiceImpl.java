@@ -2,6 +2,7 @@ package ai.bzanalytics.logistics.flamingo.service;
 
 import ai.bzanalytics.logistics.flamingo.dto.ConstructionSizeDTO;
 import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.ConstructionMaterials;
 import ai.bzanalytics.logistics.flamingo.model.ConstructionSize;
 import ai.bzanalytics.logistics.flamingo.model.Container;
@@ -57,7 +58,7 @@ public class ConstructionSizeServiceImpl implements ConstructionSizeService {
 		// Check if the construction size exists
 		if (constructionSizeRepository.existsById(id)) {
 			ConstructionSize size = constructionSizeRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("Construction size not found"));
+				.orElseThrow(() -> new NotFoundException("Construction size not found"));
 			List<Container> containersUsingSize = containerRepository.findBySize(size);
 			if (!containersUsingSize.isEmpty()) {
 				List<ContainerDTO> containerDTOs = new ArrayList<>();
@@ -71,7 +72,7 @@ public class ConstructionSizeServiceImpl implements ConstructionSizeService {
 			constructionSizeRepository.deleteById(id);
 			return "Construction size deleted successfully!";
 		}
-		return "Construction size not found!";
+		throw new NotFoundException("Construction size not found!");
 	}
 
 }

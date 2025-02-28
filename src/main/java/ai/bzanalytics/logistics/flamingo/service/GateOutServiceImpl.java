@@ -1,6 +1,8 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
+import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
 import ai.bzanalytics.logistics.flamingo.dto.GateOutDTO;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.Container;
 import ai.bzanalytics.logistics.flamingo.model.GateOut;
 import ai.bzanalytics.logistics.flamingo.repo.ContainerRepository;
@@ -8,6 +10,8 @@ import ai.bzanalytics.logistics.flamingo.repo.GateOutRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -19,14 +23,14 @@ public class GateOutServiceImpl implements GateOutService {
 	private final GateOutRepository gateOutRepository;
 
 	public String saveGateOutData(GateOutDTO gateOutDTO) {
-		Optional<Container> optionalContainer = containerRepository
-			.findByContainerId(gateOutDTO.getContainerDTO().getContainerId());
-		if (optionalContainer.isEmpty()) {
-			return "Error: Container not found!";
+		List<Container> containers = new ArrayList<>();
+		for (ContainerDTO containerDTO : gateOutDTO.getContainerDTOList()) {
+			Container container = containerRepository.findByContainerId(containerDTO.getContainerId())
+					.orElseThrow(() -> new NotFoundException("Container with ID " + containerDTO.getContainerId() + " not found"));
+			containers.add(container);
 		}
-		Container container = optionalContainer.get();
 		GateOut gateOut = GateOut.builder()
-			.container(container)
+			.containerList(containers)
 			.vesselName(gateOutDTO.getVesselName())
 			.voyageNumber(gateOutDTO.getVoyageNumber())
 			.gateOutDate(gateOutDTO.getGateOutDate())

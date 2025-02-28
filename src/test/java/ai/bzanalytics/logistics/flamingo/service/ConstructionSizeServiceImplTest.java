@@ -2,6 +2,7 @@ package ai.bzanalytics.logistics.flamingo.service;
 
 import ai.bzanalytics.logistics.flamingo.dto.ConstructionSizeDTO;
 import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.ConstructionSize;
 import ai.bzanalytics.logistics.flamingo.model.Container;
 import ai.bzanalytics.logistics.flamingo.repo.ConstructionSizeRepository;
@@ -121,9 +122,12 @@ public class ConstructionSizeServiceImplTest {
 	@Test
 	public void testDeleteConstructionSizeById_ConstructionSizeNotFound() {
 		when(constructionSizeRepository.existsById(999L)).thenReturn(false);
-		String result = (String) constructionSizeService.deleteConstructionSizeById(999L);
 
-		assertEquals("Construction size not found!", result);
+
+		assertThrows(NotFoundException.class, () -> {
+			constructionSizeService.deleteConstructionSizeById(999L);
+		});
+
 	}
 
 	@Test

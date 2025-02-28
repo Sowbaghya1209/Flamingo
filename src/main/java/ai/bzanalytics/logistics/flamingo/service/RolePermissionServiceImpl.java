@@ -1,6 +1,7 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
 import ai.bzanalytics.logistics.flamingo.dto.RolePermissionDTO;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.RolePermission;
 import ai.bzanalytics.logistics.flamingo.repo.RoleRepository;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +32,7 @@ public class RolePermissionServiceImpl implements RolePermissionService {
 			roleRepository.save(role);
 		}
 		else {
-			throw new RuntimeException("Role with ID " + roleId + " not found.");
+			throw new NotFoundException("Role with ID " + roleId + " not found.");
 		}
 	}
 
@@ -39,7 +40,7 @@ public class RolePermissionServiceImpl implements RolePermissionService {
 		Optional<RolePermission> existingRole = roleRepository.findByRoleName(rolePermissionsDTO.getRoleName());
 
 		if (existingRole.isPresent()) {
-			throw new IllegalArgumentException("Role already exists with name: " + rolePermissionsDTO.getRoleName());
+			throw new NotFoundException("Role already exists with name: " + rolePermissionsDTO.getRoleName());
 		}
 		RolePermission role = RolePermission.builder()
 			.roleName(rolePermissionsDTO.getRoleName())
@@ -59,7 +60,7 @@ public class RolePermissionServiceImpl implements RolePermissionService {
 			roleRepository.deleteById(id);
 			return "Role deleted successfully!";
 		}
-		return "Role not found!";
+		throw new NotFoundException("Role not found!");
 	}
 
 	public List<RolePermissionDTO> getAllRolesWithPermissions() {

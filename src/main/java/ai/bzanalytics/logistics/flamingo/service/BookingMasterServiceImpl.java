@@ -2,6 +2,7 @@ package ai.bzanalytics.logistics.flamingo.service;
 
 import ai.bzanalytics.logistics.flamingo.dto.BookingMasterDTO;
 import ai.bzanalytics.logistics.flamingo.dto.ContainerDetailDTO;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.BookingMaster;
 import ai.bzanalytics.logistics.flamingo.model.ConstructionSize;
 import ai.bzanalytics.logistics.flamingo.model.ContainerDetail;
@@ -54,7 +55,7 @@ public class BookingMasterServiceImpl implements BookingMasterService {
 			ContainerDetail containerDetails = new ContainerDetail();
 			containerDetails.setNumberOfContainers(containerDetailsDTO.getNumberOfContainers());
 			ConstructionSize size = constructionSizeRepository.findBySize(containerDetailsDTO.getSize())
-				.orElseThrow(() -> new RuntimeException("Construction not available"));
+				.orElseThrow(() -> new NotFoundException("Construction not available"));
 			containerDetails.setConstructionSize(size);
 			containerDetailsList.add(containerDetails);
 		}
@@ -123,7 +124,7 @@ public class BookingMasterServiceImpl implements BookingMasterService {
 		}
 		else {
 			try {
-				throw new Exception("BookingMaster not found with id: " + id);
+				throw new NotFoundException("BookingMaster not found with id: " + id);
 			}
 			catch (Exception e) {
 				throw new RuntimeException(e);
@@ -139,12 +140,12 @@ public class BookingMasterServiceImpl implements BookingMasterService {
 	public BookingMasterDTO getBookingById(Long id) {
 		return bookingMasterRepository.findById(id)
 			.map(this::convertToDto)
-			.orElseThrow(() -> new RuntimeException("BookingMaster not found with id: " + id));
+			.orElseThrow(() -> new NotFoundException("BookingMaster not found with id: " + id));
 	}
 
 	public BookingMasterDTO getBookingByBookingNo(String bookingNo) {
 		BookingMaster bookingMaster = bookingMasterRepository.findByBookingNo(bookingNo)
-			.orElseThrow(() -> new RuntimeException("BookingMaster not found with bookingNo: " + bookingNo));
+			.orElseThrow(() -> new NotFoundException("BookingMaster not found with bookingNo: " + bookingNo));
 		return convertToDto(bookingMaster);
 	}
 

@@ -1,6 +1,7 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
 import ai.bzanalytics.logistics.flamingo.dto.ConstructionMaterialsDTO;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.ConstructionMaterials;
 import ai.bzanalytics.logistics.flamingo.model.Container;
 import ai.bzanalytics.logistics.flamingo.repo.ConstructionMaterialRepository;
@@ -125,9 +126,13 @@ public class ConstructionMaterialServiceImplTest {
 
 		when(constructionMaterialRepository.existsById(999L)).thenReturn(false);
 
-		Object result = constructionMaterialService.deleteConstructionMaterialById(999L);
 
-		assertEquals("Construction material not found!", result);
+		assertThrows(NotFoundException.class, () -> {
+			constructionMaterialService.deleteConstructionMaterialById(999L);
+		});
+
+
+
 	}
 
 }

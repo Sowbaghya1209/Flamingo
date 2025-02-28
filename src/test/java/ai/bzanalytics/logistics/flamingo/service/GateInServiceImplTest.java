@@ -16,6 +16,8 @@ import org.mockito.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 class GateInServiceImplTest {
@@ -36,6 +38,17 @@ class GateInServiceImplTest {
 		MockitoAnnotations.openMocks(this);
 		ContainerDTO dto = new ContainerDTO();
 		dto.setContainerId("c123");
+
+		ContainerDTO containerDTO1 = new ContainerDTO();
+		containerDTO1.setContainerId("c123");
+
+		ContainerDTO containerDTO2 = new ContainerDTO();
+		containerDTO2.setContainerId("c124");
+
+		List<ContainerDTO> containerDTOList = new ArrayList<>();
+		containerDTOList.add(containerDTO1);
+		containerDTOList.add(containerDTO2);
+
 
 		gateInDTO = GateInDTO.builder()
 			.vesselName("Vessel123")
@@ -66,7 +79,7 @@ class GateInServiceImplTest {
 			.dppLimit(BigDecimal.valueOf(100000.00))
 			.prevOnHireDt(LocalDate.now())
 			.prevOnHireLoc("Location A")
-			.containerDTO(dto)
+				.containerDTOList(containerDTOList)
 			.build();
 	}
 

@@ -4,6 +4,7 @@ import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
 import ai.bzanalytics.logistics.flamingo.dto.ContainerDamageTypeDTO;
 import ai.bzanalytics.logistics.flamingo.dto.ContainerGradeDTO;
 import ai.bzanalytics.logistics.flamingo.dto.ContainerMoveTypeDTO;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.Container;
 import ai.bzanalytics.logistics.flamingo.model.ContainerDamageType;
 import ai.bzanalytics.logistics.flamingo.model.ContainerGrade;
@@ -197,9 +198,11 @@ public class testContainerSettingsServiceTest {
 
 		when(containerGradeRepository.findByContainerGrade("A")).thenReturn(Optional.of(existingGrade));
 
-		String result = containerSettingsService.saveContainerGrade(gradeDTO);
+		assertThrows(NotFoundException.class, () -> {
+			containerSettingsService.saveContainerGrade(gradeDTO);
+		});
 
-		assertEquals("Container grade already present", result);
+
 	}
 
 	@Test
