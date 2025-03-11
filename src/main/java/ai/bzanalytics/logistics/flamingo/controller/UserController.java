@@ -135,7 +135,8 @@ public class UserController {
 			content = @Content(schema = @Schema(implementation = String.class))
 	)
 
-	public String loginUser(@RequestBody Login login) {
+
+	public Object loginUser(@RequestBody Login login) {
 		try {
 			return accountService.loginUser(login);
 		} catch (Exception e) {

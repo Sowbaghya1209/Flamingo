@@ -10,7 +10,7 @@ public interface AccountService {
 
 	public String verifyOtp(OtpRequest otpRequest);
 
-	public String loginUser(Login login);
+	public Object loginUser(Login login);
 
 	public boolean isUserExists(String email);
 

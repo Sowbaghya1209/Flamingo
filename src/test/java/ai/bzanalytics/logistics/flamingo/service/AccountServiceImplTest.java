@@ -4,6 +4,7 @@ import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import ai.bzanalytics.logistics.flamingo.dto.*;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.OrganizationDetails;
 import ai.bzanalytics.logistics.flamingo.model.RolePermission;
 import ai.bzanalytics.logistics.flamingo.model.Status;
@@ -12,6 +13,7 @@ import ai.bzanalytics.logistics.flamingo.repo.OrganizationDetailsRepository;
 import ai.bzanalytics.logistics.flamingo.repo.RoleRepository;
 import ai.bzanalytics.logistics.flamingo.repo.StatusRepository;
 import ai.bzanalytics.logistics.flamingo.repo.UserRepository;
+import ai.bzanalytics.logistics.flamingo.utils.JwtUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.*;
@@ -163,26 +165,43 @@ class AccountServiceImplTest {
 
 	@Test
 	void testLoginUser_Success() {
-
+		// Prepare mock data
 		UserAccount user = new UserAccount();
 		user.setEmail("testuser@example.com");
 		user.setPassword("Password123");
+		user.setUserId(UUID.randomUUID());  // Assume this is set for testing
 
+		// Mock repository behavior
 		when(repository.findByEmailAndPassword("testuser@example.com", "Password123")).thenReturn(user);
 
-		String result = accountService.loginUser(new Login("testuser@example.com", "Password123"));
+		// Mock JwtUtil behavior to return a fake token
+		String fakeToken = "fake-jwt-token";
+		try (MockedStatic<JwtUtil> mockedJwtUtil = mockStatic(JwtUtil.class)) {
+			mockedJwtUtil.when(() -> JwtUtil.generateJwtToken("testuser@example.com", Map.of("userId", user.getUserId().toString(), "orgId", " ")))
+					.thenReturn(fakeToken);
 
-		assertEquals("Welcome to the dashboard", result);
+			// Call the method
+			Map<String, Object> result = (Map<String, Object>) accountService.loginUser(new Login("testuser@example.com", "Password123"));
+
+			// Assertions
+			assertEquals("User logged in successfully.", result.get("message"));
+			assertEquals(fakeToken, result.get("accessToken"));
+		}
 	}
 
 	@Test
 	void testLoginUser_Failure() {
+		// Mock repository behavior for a failed login
 		when(repository.findByEmailAndPassword("invalid@example.com", "WrongPassword")).thenReturn(null);
 
-		String result = accountService.loginUser(new Login("invalid@example.com", "WrongPassword"));
+		// Call the method and assert the exception is thrown
+		NotFoundException exception = assertThrows(NotFoundException.class, () -> {
+			accountService.loginUser(new Login("invalid@example.com", "WrongPassword"));
+		});
 
-		assertEquals("User not registered", result);
+		assertEquals("Error: User not registered.", exception.getMessage());
 	}
+
 
 	@Test
 	void testIsUserExists_True() {

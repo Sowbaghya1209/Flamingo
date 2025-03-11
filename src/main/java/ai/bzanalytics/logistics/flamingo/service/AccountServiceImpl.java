@@ -1,6 +1,7 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
 import ai.bzanalytics.logistics.flamingo.dto.*;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.*;
 import ai.bzanalytics.logistics.flamingo.repo.OrganizationDetailsRepository;
 import ai.bzanalytics.logistics.flamingo.repo.RoleRepository;
@@ -43,6 +44,7 @@ public class AccountServiceImpl implements AccountService {
 		user.setFirstName(signUp.getFirstName());
 		user.setLastName(signUp.getLastName());
 		user.setStatus(unverifiedStatus);
+		System.out.println("unverifiedStatus"  +unverifiedStatus);
 		RolePermission role = rolePermissionRepository.findByRoleName("Viewer")
 			.orElseThrow(() -> new RuntimeException("Role not found"));
 		user.setRole(role);
@@ -85,7 +87,6 @@ public class AccountServiceImpl implements AccountService {
 		organizationDetails = detailsRepository.save(organizationDetails);
 		user.setOrganizationDetails(organizationDetails);
 		repository.save(user);
-		repository.flush();
 		String updatedAccessToken = JwtUtil.generateJwtToken(user.getEmail(),
 				Map.of("userId", userId.toString(), "orgId", organizationDetails.getId().toString()));
 		return Map.of("message", "Organization details registered successfully.", "accessToken", updatedAccessToken);
@@ -101,12 +102,17 @@ public class AccountServiceImpl implements AccountService {
 		return "Billing Details registered successfully!";
 	}
 
-	public String loginUser(Login login) {
+	public Object loginUser(Login login) {
 		UserAccount user = repository.findByEmailAndPassword(login.getEmail(), login.getPassword());
 		if (user != null) {
-			return "Welcome to the dashboard";
+
+			String accessToken = JwtUtil.generateJwtToken(login.getEmail(),
+					Map.of("userId", user.getUserId().toString(), "orgId", " "));
+			return Map.of("message", "User logged in successfully.", "accessToken", accessToken);
+
+
 		}
-		return "User not registered";
+		throw new NotFoundException("Error: User not registered.");
 	}
 
 	public String generateOtp() {
