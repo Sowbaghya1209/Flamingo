@@ -2,8 +2,12 @@ package ai.bzanalytics.logistics.flamingo.dto;
 
 import lombok.Data;
 
+import java.util.UUID;
+
 @Data
 public class AdminDTO {
+
+	private UUID userId;
 
 	private String firstName;
 

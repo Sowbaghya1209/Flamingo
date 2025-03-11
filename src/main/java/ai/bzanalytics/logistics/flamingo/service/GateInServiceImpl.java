@@ -1,6 +1,8 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
+import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
 import ai.bzanalytics.logistics.flamingo.dto.GateInDTO;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.Container;
 import ai.bzanalytics.logistics.flamingo.model.GateIn;
 import ai.bzanalytics.logistics.flamingo.repo.ContainerRepository;
@@ -9,18 +11,24 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class GateInServiceImpl implements GateInService {
 
-	private GateInRepository gateInRepository;
+	private final GateInRepository gateInRepository;
 
-	private ContainerRepository containerRepository;
+	private final ContainerRepository containerRepository;
 
 	public void saveGateIn(GateInDTO gateInDTO) {
-		Container container = containerRepository.findByContainerId(gateInDTO.getContainerDTO().getContainerId())
-			.orElseThrow(() -> new RuntimeException("Container not found"));
-
+		List<Container> containers = new ArrayList<>();
+		for (ContainerDTO containerDTO : gateInDTO.getContainerDTOList()) {
+			Container container = containerRepository.findByContainerId(containerDTO.getContainerId())
+					.orElseThrow(() -> new NotFoundException("Container with ID " + containerDTO.getContainerId() + " not found"));
+			containers.add(container);
+		}
 		GateIn gateIn = GateIn.builder()
 			.vesselName(gateInDTO.getVesselName())
 			.voyageNumber(gateInDTO.getVoyageNumber())
@@ -50,7 +58,7 @@ public class GateInServiceImpl implements GateInService {
 			.dppLimit(gateInDTO.getDppLimit())
 			.prevOnHireDt(gateInDTO.getPrevOnHireDt())
 			.prevOnHireLoc(gateInDTO.getPrevOnHireLoc())
-			.container(container) // Associate with the container
+			.containerList(containers)
 			.build();
 
 		gateInRepository.save(gateIn);

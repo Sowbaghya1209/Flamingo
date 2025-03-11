@@ -15,4 +15,8 @@ public interface ContainerService {
 
 	public Optional<ContainerDTO> getContainerById(String id);
 
+	public ContainerDTO mapToContainerDTO(Container container);
+
+	public Container mapToContainer(ContainerDTO containerDTO);
+
 }

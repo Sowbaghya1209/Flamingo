@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Map;
 
 @Component
@@ -69,6 +70,24 @@ public class JwtUtil {
 		}
 		catch (JWTDecodeException e) {
 			throw new RuntimeException("Invalid refresh token");
+		}
+	}
+
+	public static Map<String, String> extractClaims(String token) {
+		try {
+
+			DecodedJWT decodedJWT = JWT.decode(token);
+
+			Map<String, String> claimsMap = new HashMap<>();
+
+			decodedJWT.getClaims().forEach((key, claim) -> {
+				claimsMap.put(key, claim.asString());
+			});
+
+			return claimsMap;
+		}
+		catch (JWTDecodeException e) {
+			throw new RuntimeException("Invalid token, unable to extract claims.", e);
 		}
 	}
 

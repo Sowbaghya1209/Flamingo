@@ -1,9 +1,6 @@
 package ai.bzanalytics.logistics.flamingo.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -39,5 +36,15 @@ public class OrganizationDetails {
 	private String postalCode;
 
 	private String country;
+
+	// Mapping BillingInfo
+	@OneToOne(cascade = CascadeType.ALL)
+	@JoinColumn(name = "billing_info_id", referencedColumnName = "id")
+	private BillingInfo billingInfo;
+
+	// Mapping BillingAddressInfo
+	@OneToOne(cascade = CascadeType.ALL)
+	@JoinColumn(name = "billing_address_info_id", referencedColumnName = "id")
+	private BillingAddressInfo billingAddressInfo;
 
 }

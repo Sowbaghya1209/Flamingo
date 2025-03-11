@@ -4,7 +4,10 @@ import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
 import ai.bzanalytics.logistics.flamingo.model.*;
 import ai.bzanalytics.logistics.flamingo.repo.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -14,48 +17,34 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ContainerServiceImpl implements ContainerService {
 
-	private ContainerGradeRepository gradeRepository;
+	private final ContainerGradeRepository gradeRepository;
 
-	private ConstructionSizeRepository sizeRepository;
+	private final ConstructionSizeRepository sizeRepository;
 
-	private ConstructionMaterialRepository constructionMaterialRepository;
+	private final ConstructionMaterialRepository constructionMaterialRepository;
 
-	private ContainerStatusRepository statusRepository;
+	private final ContainerStatusRepository statusRepository;
 
-	private ContainerDamageTypeRepository damageTypeRepository;
+	private final ContainerDamageTypeRepository damageTypeRepository;
 
-	private ContainerRepository containerRepository;
+	private final ContainerRepository containerRepository;
 
 	public String addContainer(ContainerDTO containerDTO) {
-		// Lookup master entities based on string values
 		ConstructionSize size = sizeRepository.findBySize(containerDTO.getSize())
-			.orElseThrow(() -> new RuntimeException("Size not found"));
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Size not found"));
 
 		ConstructionMaterials constructionMaterial = constructionMaterialRepository
 			.findByMaterial(containerDTO.getConstructionMaterial())
-			.orElseThrow(() -> new RuntimeException("Construction material not found"));
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Construction material not found"));
 
 		ContainerStatus status = statusRepository.findByStatus(containerDTO.getStatus())
-			.orElseThrow(() -> new RuntimeException("Status not found"));
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Status not found"));
 		ContainerGrade grade = gradeRepository.findByContainerGrade(containerDTO.getGrade())
-			.orElseThrow(() -> new RuntimeException("Grade not found"));
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Grade not found"));
 
 		ContainerDamageType damageType = damageTypeRepository.findByDamageType(containerDTO.getDamageType())
-			.orElseThrow(() -> new RuntimeException("Damage Type not found"));
-		Container container = new Container();
-		container.setContainerId(containerDTO.getContainerId());
-		container.setVendorName(containerDTO.getVendorName());
-		container.setManufacturedDate(containerDTO.getManufacturedDate());
-		container.setCscDetail(containerDTO.getCscDetail());
-		container.setSize(size);
-		container.setConstructionMaterial(constructionMaterial);
-		container.setStatus(status);
-		container.setDamageType(damageType);
-		container.setGrade(grade);
-		container.setSuitableCargo(containerDTO.getSuitableCargo());
-		container.setGrossWeight(containerDTO.getGrossWeight());
-		container.setTireWeight(containerDTO.getTireWeight());
-		container.setCha(containerDTO.getCha());
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Damage Type not found"));
+		Container container = mapToContainer(containerDTO);
 		containerRepository.save(container);
 		return "Saved successfully";
 	}
@@ -100,6 +89,63 @@ public class ContainerServiceImpl implements ContainerService {
 			.grade(value.getGrade().getContainerGrade())
 			.damageType(value.getDamageType().getDamageType())
 			.build());
+	}
+
+	public ContainerDTO mapToContainerDTO(Container container) {
+		ContainerDTO dto = new ContainerDTO();
+		dto.setContainerId(container.getContainerId());
+		dto.setVendorName(container.getVendorName());
+		dto.setManufacturedDate(container.getManufacturedDate());
+		dto.setCscDetail(container.getCscDetail());
+		dto.setSize(container.getSize().getSize());
+		dto.setConstructionMaterial(container.getConstructionMaterial().getMaterial());
+		dto.setStatus(container.getStatus().getStatus());
+		dto.setGrade(container.getGrade().getContainerGrade());
+		dto.setDamageType(container.getDamageType().getDamageType());
+
+		dto.setSuitableCargo(container.getSuitableCargo());
+		dto.setGrossWeight(container.getGrossWeight());
+		dto.setTireWeight(container.getTireWeight());
+		dto.setCha(container.getCha());
+
+		return dto;
+	}
+
+	public Container mapToContainer(ContainerDTO containerDTO) {
+		Container container = new Container();
+		container.setContainerId(containerDTO.getContainerId());
+		container.setVendorName(containerDTO.getVendorName());
+		container.setManufacturedDate(containerDTO.getManufacturedDate());
+		container.setCscDetail(containerDTO.getCscDetail());
+
+		// Convert each DTO property to the model
+		ConstructionSize size = sizeRepository.findBySize(containerDTO.getSize())
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Size not found"));
+		container.setSize(size);
+
+		ConstructionMaterials constructionMaterial = constructionMaterialRepository
+			.findByMaterial(containerDTO.getConstructionMaterial())
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Construction material not found"));
+		container.setConstructionMaterial(constructionMaterial);
+
+		ContainerStatus status = statusRepository.findByStatus(containerDTO.getStatus())
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Status not found"));
+		container.setStatus(status);
+
+		ContainerGrade grade = gradeRepository.findByContainerGrade(containerDTO.getGrade())
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Grade not found"));
+		container.setGrade(grade);
+
+		ContainerDamageType damageType = damageTypeRepository.findByDamageType(containerDTO.getDamageType())
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Damage Type not found"));
+		container.setDamageType(damageType);
+
+		container.setSuitableCargo(containerDTO.getSuitableCargo());
+		container.setGrossWeight(containerDTO.getGrossWeight());
+		container.setTireWeight(containerDTO.getTireWeight());
+		container.setCha(containerDTO.getCha());
+
+		return container;
 	}
 
 }

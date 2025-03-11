@@ -1,13 +1,18 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
 import ai.bzanalytics.logistics.flamingo.dto.ConstructionSizeDTO;
+import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.ConstructionMaterials;
 import ai.bzanalytics.logistics.flamingo.model.ConstructionSize;
+import ai.bzanalytics.logistics.flamingo.model.Container;
 import ai.bzanalytics.logistics.flamingo.repo.ConstructionSizeRepository;
+import ai.bzanalytics.logistics.flamingo.repo.ContainerRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -16,7 +21,11 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ConstructionSizeServiceImpl implements ConstructionSizeService {
 
-	private ConstructionSizeRepository constructionSizeRepository;
+	private final ConstructionSizeRepository constructionSizeRepository;
+
+	private final ContainerRepository containerRepository;
+
+	private final ContainerService containerService;
 
 	public void saveConstructionSize(String sizes) {
 		try {
@@ -45,12 +54,25 @@ public class ConstructionSizeServiceImpl implements ConstructionSizeService {
 		return constructionSizeRepository.findById(id);
 	}
 
-	public String deleteConstructionSizeById(Long id) {
+	public Object deleteConstructionSizeById(Long id) {
+		// Check if the construction size exists
 		if (constructionSizeRepository.existsById(id)) {
+			ConstructionSize size = constructionSizeRepository.findById(id)
+				.orElseThrow(() -> new NotFoundException("Construction size not found"));
+			List<Container> containersUsingSize = containerRepository.findBySize(size);
+			if (!containersUsingSize.isEmpty()) {
+				List<ContainerDTO> containerDTOs = new ArrayList<>();
+				for (Container container : containersUsingSize) {
+					ContainerDTO containerDTO = containerService.mapToContainerDTO(container);
+					containerDTOs.add(containerDTO);
+				}
+
+				return containerDTOs;
+			}
 			constructionSizeRepository.deleteById(id);
 			return "Construction size deleted successfully!";
 		}
-		return "Construction size not found!";
+		throw new NotFoundException("Construction size not found!");
 	}
 
 }

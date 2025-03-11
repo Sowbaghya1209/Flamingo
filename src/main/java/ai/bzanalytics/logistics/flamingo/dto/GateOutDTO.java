@@ -1,14 +1,22 @@
 package ai.bzanalytics.logistics.flamingo.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 public class GateOutDTO {
 
-	private ContainerDTO containerDTO;
+	private List<ContainerDTO> containerDTOList;
 
 	private String vesselName;
 

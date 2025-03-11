@@ -31,14 +31,14 @@ public class JwtAuthenticationFilter implements Filter {
 	@Override
 	public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
 			throws IOException, ServletException {
-		String token = extractToken((HttpServletRequest) request);
 
+		String token = extractToken((HttpServletRequest) request);
 		if (token != null && jwtUtil.verifyJwtToken(token) != null) {
 			String email = jwtUtil.verifyJwtToken(token).getSubject();
 			List<String> roles = Arrays.asList("USER", "ADMIN");
 			var user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));
 			CustomUserDetails customUserDetails = new CustomUserDetails(user.getUserId(), user.getEmail(),
-					user.getPassword(), user.getStatus().getName(), roles);
+					user.getPassword(), user.getStatus().getName(), roles, user.getFirstName(), user.getLastName());
 
 			var authentication = new UsernamePasswordAuthenticationToken(customUserDetails, null,
 					customUserDetails.getAuthorities());

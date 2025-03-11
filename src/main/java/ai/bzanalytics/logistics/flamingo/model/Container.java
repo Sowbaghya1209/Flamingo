@@ -52,5 +52,12 @@ public class Container {
 	@ManyToOne
 	@JoinColumn(name = "grade_id")
 	private ContainerGrade grade;
+	@ManyToOne
+	@JoinColumn(name = "gate_in_id")
+	private GateIn gateIn;
+	@ManyToOne
+	@JoinColumn(name = "gate_out_id")
+	private GateOut gateOut;
+
 
 }

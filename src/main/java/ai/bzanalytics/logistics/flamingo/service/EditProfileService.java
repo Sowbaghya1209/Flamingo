@@ -5,7 +5,7 @@ import ai.bzanalytics.logistics.flamingo.dto.UserDetails;
 
 public interface EditProfileService {
 
-	public boolean updateProfile(String email, UserDetails editDetails);
+	public boolean updateProfile(String email, SignUp editDetails);
 
 	public boolean updateUserAccount(String email, SignUp editDetails);
 

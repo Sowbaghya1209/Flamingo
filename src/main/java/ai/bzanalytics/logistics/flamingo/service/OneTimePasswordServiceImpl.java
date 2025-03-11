@@ -1,5 +1,6 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.OneTimePassword;
 import ai.bzanalytics.logistics.flamingo.model.Status;
 import ai.bzanalytics.logistics.flamingo.model.UserAccount;
@@ -11,19 +12,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.sql.Timestamp;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class OneTimePasswordServiceImpl implements OneTimePasswordService {
 
-	private OneTimePasswordRepository oneTimePasswordRepository;
+	private final OneTimePasswordRepository oneTimePasswordRepository;
 
-	private UserRepository userRepository;
+	private final UserRepository userRepository;
 
-	private StatusRepository statusRepository;
+	private final StatusRepository statusRepository;
 
-	@Override
 	public boolean createOneTimePassword(UUID id, String oneTimePassword) {
 
 		try {
@@ -46,20 +47,21 @@ public class OneTimePasswordServiceImpl implements OneTimePasswordService {
 		// Retrieve the OTP record by the OTP value
 		OneTimePassword otpRecord = oneTimePasswordRepository.findByOtp(otp);
 		if (otpRecord == null) {
-			return "Error: OTP not found.";
+			throw new NotFoundException("Error: OTP not found.");
 		}
 		long otpValidityPeriod = 10 * 60 * 1000; // 10 minutes in milliseconds
 		long timeElapsed = System.currentTimeMillis() - otpRecord.getRegisteredOn().getTime();
 		if (timeElapsed > otpValidityPeriod) {
-			return "Error: OTP has expired.";
+			throw new NotFoundException("Error: OTP has expired.");
 		}
 		if (otpRecord.getStatus()) {
-			return "Error: Invalid OTP";
+			throw new NotFoundException( "Error: Invalid OTP");
 		}
 		// Mark the OTP as verified
 		otpRecord.setStatus(true);
 		oneTimePasswordRepository.save(otpRecord);
-		UserAccount user = userRepository.findByUserId(otpRecord.getUserId());
+		Optional<UserAccount> optionalUser = userRepository.findByUserId(otpRecord.getUserId());
+		UserAccount user = optionalUser.orElseThrow(() -> new RuntimeException("OTP not found"));
 		if (user != null) {
 			Status verifiedStatus = statusRepository.findByName("VERIFIED");
 			user.setStatus(verifiedStatus);
@@ -67,7 +69,7 @@ public class OneTimePasswordServiceImpl implements OneTimePasswordService {
 			return "OTP verified successfully!";
 		}
 		else {
-			return "Error: User not found.";
+			throw new NotFoundException( "Error: User not found.");
 		}
 
 	}

@@ -21,13 +21,20 @@ public class CustomUserDetails implements UserDetails {
 
 	private List<String> role;
 
-	public CustomUserDetails(UUID userId, String email, String password, String status, List<String> role) {
+	private String firstName;
+
+	private String lastName;
+
+	public CustomUserDetails(UUID userId, String email, String password, String status, List<String> role,
+			String firstName, String lastName) {
 		this.userId = userId;
 
 		this.email = email;
 		this.password = password;
 		this.status = status;
 		this.role = role;
+		this.firstName = firstName;
+		this.lastName = lastName;
 	}
 
 	@Override

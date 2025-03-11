@@ -10,7 +10,7 @@ public interface ConstructionSizeService {
 
 	public void saveConstructionSize(String sizes);
 
-	public String deleteConstructionSizeById(Long id);
+	public Object deleteConstructionSizeById(Long id);
 
 	public Optional<ConstructionSize> getConstructionSizeById(Long id);
 

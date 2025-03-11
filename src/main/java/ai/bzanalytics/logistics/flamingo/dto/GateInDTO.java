@@ -7,6 +7,7 @@ import org.aspectj.bridge.IMessage;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -18,13 +19,11 @@ public class GateInDTO {
 
 	private String voyageNumber;
 
-	@NonNull
 	@JsonFormat(pattern = "dd-MM-yyyy")
 	private LocalDate gateInDate;
 
 	private String consignee;
 
-	@NonNull
 	@JsonFormat(pattern = "dd-MM-yyyy")
 	private LocalDate blDate;
 
@@ -40,11 +39,9 @@ public class GateInDTO {
 
 	private String doNo;
 
-	@NonNull
 	@JsonFormat(pattern = "dd-MM-yyyy")
 	private LocalDate validity;
 
-	@NonNull
 	@JsonFormat(pattern = "dd-MM-yyyy")
 	private LocalDate doDate;
 
@@ -56,7 +53,6 @@ public class GateInDTO {
 
 	private String driverContact;
 
-	@NonNull
 	private LocalTime time;
 
 	private String movement;
@@ -83,6 +79,6 @@ public class GateInDTO {
 
 	private String prevOnHireLoc;
 
-	private ContainerDTO containerDTO;
+	private List<ContainerDTO> containerDTOList;
 
 }

@@ -1,12 +1,11 @@
 package ai.bzanalytics.logistics.flamingo.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.*;
 
-import java.util.List;
-
-@Data
 @AllArgsConstructor
+@NoArgsConstructor
+@Data
+@Builder
 public class TrailerMovementDTO {
 
 	private Long id;

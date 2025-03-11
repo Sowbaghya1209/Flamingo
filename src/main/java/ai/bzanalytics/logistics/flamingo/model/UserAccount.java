@@ -26,27 +26,22 @@ public class UserAccount {
 	@Column(nullable = false)
 	private String password;
 
+	private String firstName;
+
+	private String lastName;
+
+	private String department;
+
 	@OneToOne(cascade = CascadeType.ALL)
 	@JoinColumn(name = "status_id", referencedColumnName = "id")
 	private Status status;
 
-	// Mapping UserInfo
-	@OneToOne(cascade = CascadeType.ALL)
-	@JoinColumn(name = "user_info_id", referencedColumnName = "id")
-	private UserInfo userInfo;
-
-	// Mapping BillingInfo
-	@OneToOne(cascade = CascadeType.ALL)
-	@JoinColumn(name = "billing_info_id", referencedColumnName = "id")
-	private BillingInfo billingInfo;
-
-	// Mapping BillingAddressInfo
-	@OneToOne(cascade = CascadeType.ALL)
-	@JoinColumn(name = "billing_address_info_id", referencedColumnName = "id")
-	private BillingAddressInfo billingAddressInfo;
-
-	@OneToOne(cascade = CascadeType.ALL)
+	@OneToOne(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
 	@JoinColumn(name = "organization_id", referencedColumnName = "id")
 	private OrganizationDetails organizationDetails;
+
+	@OneToOne
+	@JoinColumn(name = "role_id", referencedColumnName = "id")
+	private RolePermission role;
 
 }

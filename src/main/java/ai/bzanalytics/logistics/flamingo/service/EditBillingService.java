@@ -4,8 +4,8 @@ import ai.bzanalytics.logistics.flamingo.dto.BillingInfoDTO;
 
 public interface EditBillingService {
 
-	public String updateBillingInfo(String email, BillingInfoDTO billingInfoDTO);
+	public String updateBillingInfo(Long orgId, BillingInfoDTO billingInfoDTO);
 
-	public BillingInfoDTO getBillingInfo(String email);
+	public BillingInfoDTO getBillingInfo(Long orgId);
 
 }

@@ -1,34 +1,36 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
+import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
 import ai.bzanalytics.logistics.flamingo.dto.GateOutDTO;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.Container;
 import ai.bzanalytics.logistics.flamingo.model.GateOut;
 import ai.bzanalytics.logistics.flamingo.repo.ContainerRepository;
 import ai.bzanalytics.logistics.flamingo.repo.GateOutRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class GateOutServiceImpl implements GateOutService {
 
-	private ContainerRepository containerRepository;
+	private final ContainerRepository containerRepository;
 
-	private GateOutRepository gateOutRepository;
+	private final GateOutRepository gateOutRepository;
 
 	public String saveGateOutData(GateOutDTO gateOutDTO) {
-		// Retrieve the container by container ID from the DTO
-		Optional<Container> optionalContainer = containerRepository
-			.findByContainerId(gateOutDTO.getContainerDTO().getContainerId());
-		if (optionalContainer.isEmpty()) {
-			return "Error: Container not found!";
+		List<Container> containers = new ArrayList<>();
+		for (ContainerDTO containerDTO : gateOutDTO.getContainerDTOList()) {
+			Container container = containerRepository.findByContainerId(containerDTO.getContainerId())
+					.orElseThrow(() -> new NotFoundException("Container with ID " + containerDTO.getContainerId() + " not found"));
+			containers.add(container);
 		}
-		Container container = optionalContainer.get();
 		GateOut gateOut = GateOut.builder()
-			.container(container)
+			.containerList(containers)
 			.vesselName(gateOutDTO.getVesselName())
 			.voyageNumber(gateOutDTO.getVoyageNumber())
 			.gateOutDate(gateOutDTO.getGateOutDate())
@@ -48,9 +50,7 @@ public class GateOutServiceImpl implements GateOutService {
 			.remark(gateOutDTO.getRemark())
 			.leasingReleaseNo(gateOutDTO.getLeasingReleaseNo())
 			.onHireCustomer(gateOutDTO.getOnHireCustomer())
-			.build(); // Build the object using the builder pattern
-
-		// Save the GateOut object to the database
+			.build();
 		gateOutRepository.save(gateOut);
 
 		return "GateOut data saved successfully!";

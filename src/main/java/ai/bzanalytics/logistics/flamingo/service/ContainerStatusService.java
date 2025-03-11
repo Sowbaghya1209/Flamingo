@@ -14,6 +14,6 @@ public interface ContainerStatusService {
 
 	public Optional<ContainerStatus> getContainerStatusById(Long id);
 
-	public String deleteContainerStatusById(Long id);
+	public Object deleteContainerStatusById(Long id);
 
 }

@@ -1,14 +1,16 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
 import ai.bzanalytics.logistics.flamingo.dto.ConstructionMaterialsDTO;
+import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.ConstructionMaterials;
-import ai.bzanalytics.logistics.flamingo.model.OneTimePassword;
+import ai.bzanalytics.logistics.flamingo.model.Container;
 import ai.bzanalytics.logistics.flamingo.repo.ConstructionMaterialRepository;
+import ai.bzanalytics.logistics.flamingo.repo.ContainerRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -17,7 +19,11 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ConstructionMaterialServiceImpl implements ConstructionMaterialService {
 
-	private ConstructionMaterialRepository constructionMaterialRepository;
+	private final ConstructionMaterialRepository constructionMaterialRepository;
+
+	private final ContainerRepository containerRepository;
+
+	private final ContainerService containerService;
 
 	public void storeConstructionMaterials(String materials) {
 		try {
@@ -41,17 +47,28 @@ public class ConstructionMaterialServiceImpl implements ConstructionMaterialServ
 			.collect(Collectors.toList());
 	}
 
-	// Get a specific construction material by ID
 	public Optional<ConstructionMaterials> getConstructionMaterialById(Long id) {
 		return constructionMaterialRepository.findById(id);
 	}
 
-	public String deleteConstructionMaterialById(Long id) {
+	public Object deleteConstructionMaterialById(Long id) {
 		if (constructionMaterialRepository.existsById(id)) {
+			ConstructionMaterials material = constructionMaterialRepository.findById(id)
+				.orElseThrow(() -> new NotFoundException("Construction material not found"));
+			List<Container> containersUsingMaterial = containerRepository.findByConstructionMaterial(material);
+			if (!containersUsingMaterial.isEmpty()) {
+				List<ContainerDTO> containerDTOs = new ArrayList<>();
+				for (Container container : containersUsingMaterial) {
+					ContainerDTO containerDTO = containerService.mapToContainerDTO(container);
+					containerDTOs.add(containerDTO);
+				}
+				return containerDTOs;
+			}
 			constructionMaterialRepository.deleteById(id);
 			return "Construction material deleted successfully!";
 		}
-		return "Construction material not found!";
+
+		throw new NotFoundException("Construction material not found!");
 	}
 
 }
