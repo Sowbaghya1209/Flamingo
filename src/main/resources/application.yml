@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: @project.name@
+    version: @project.version@
+  profiles:
+    active: dev
+
+server:
+  port: 8080

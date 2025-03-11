@@ -7,6 +7,7 @@ import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.exceptions.TokenExpiredException;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.auth0.jwt.interfaces.JWTVerifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.Date;
@@ -15,36 +16,40 @@ import java.util.Map;
 @Component
 public class JwtUtil {
 
-	private static final String SECRET_KEY = "your-secret-key";
+	@Value("${jwt.secret}")
+	private static String secretKey;
+	
+	@Value("${jwt.access.expiration}")
+	private static String accessTokenExpiration;
 
-	private static final long ACCESS_TOKEN_EXPIRATION = 15 * 60 * 1000;
+	@Value("${jwt.refresh.expiration}")
+	private static String refreshTokenExpiration;
 
-	private static final long REFRESH_TOKEN_EXPIRATION = 7 * 24 * 60 * 60 * 1000;
 
 	public static String generateJwtToken(String subject, Map<String, String> claims) {
-		Algorithm algorithm = Algorithm.HMAC256(SECRET_KEY);
+		Algorithm algorithm = Algorithm.HMAC256(secretKey);
 
 		var jwtBuilder = JWT.create()
 			.withSubject(subject)
 			.withIssuedAt(new Date())
-			.withExpiresAt(new Date(System.currentTimeMillis() + ACCESS_TOKEN_EXPIRATION));
+			.withExpiresAt(new Date(System.currentTimeMillis() + accessTokenExpiration));
 
 		claims.forEach(jwtBuilder::withClaim);
 		return jwtBuilder.sign(algorithm);
 	}
 
 	public static String generateRefreshToken(String subject) {
-		Algorithm algorithm = Algorithm.HMAC256(SECRET_KEY);
+		Algorithm algorithm = Algorithm.HMAC256(secretKey);
 		return JWT.create()
 			.withSubject(subject)
 			.withIssuedAt(new Date())
-			.withExpiresAt(new Date(System.currentTimeMillis() + REFRESH_TOKEN_EXPIRATION))
+			.withExpiresAt(new Date(System.currentTimeMillis() + refreshTokenExpiration))
 			.sign(algorithm);
 	}
 
 	public static DecodedJWT verifyJwtToken(String token) {
 		try {
-			Algorithm algorithm = Algorithm.HMAC256(SECRET_KEY);
+			Algorithm algorithm = Algorithm.HMAC256(secretKey);
 			JWTVerifier verifier = JWT.require(algorithm).build();
 			return verifier.verify(token);
 		}

@@ -15,13 +15,9 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      DB_DATABASE: testdb
+      DB_DATABASE: flamingo
       DB_USER: root
       DB_PASSWORD: root
-      SMTP_HOST: smtp.example.com
-      SMTP_PORT: 587
-      SMTP_USER: smtpuser
-      SMTP_PASSWORD: smtppassword
 
     steps:
       # Step 1: Check out the code
@@ -53,16 +49,6 @@ jobs:
             sleep 2
           done
 
-      - name: Write secrets to .env       
-        run: |           
-          echo "DB_HOST=jdbc:mysql://127.0.0.1:3306/$DB_DATABASE" > .env           
-          echo "DB_USER=$DB_USER" >> .env           
-          echo "DB_PASSWORD=$DB_PASSWORD" >> .env
-          echo "SMTP_HOST=$SMTP_HOST" >> .env
-          echo "SMTP_PORT=$SMTP_PORT" >> .env
-          echo "SMTP_USER=$SMTP_USER" >> .env
-          echo "SMTP_PASSWORD=$SMTP_PASSWORD" >> .env
-
       # Step 5: Build and Test with Maven
       - name: Build and Test with Maven
-        run: mvn -B test package --file pom.xml
+        run: mvn -B test package -Dspring.profiles.active=test --file pom.xml

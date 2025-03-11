@@ -1,0 +1,44 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/flamingo
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+    show-sql: true
+  servlet:
+    multipart:
+      enabled: true
+  mail:
+    host: smtp.gmail.com
+    port: 465
+    username: sowbaghya1209@gmail.com
+    password: bayf fwky riuy nekh
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+            trust: smtp.gmail.com
+          starttls:
+            enable: false
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /api-docs
+  swagger-ui:
+    enabled: true
+
+jwt:
+  secret: VZlCfdR7jyzI3bjMZwAZATxumgf4eOBvM5/y42BxlsDBzzBY6Xj1U7AWlT2GYw/HWp5NfcUdTctQn5G+G+ZKWw==
+  access:
+    expiration: 900000
+  refresh:
+    expiration: 604800000
