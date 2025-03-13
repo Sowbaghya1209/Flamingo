@@ -32,16 +32,16 @@ public class UserAccount {
 
 	private String department;
 
-	@OneToOne(cascade = CascadeType.ALL)
-	@JoinColumn(name = "status_id", referencedColumnName = "id")
+	@ManyToOne
+	@JoinColumn(name = "status_id")
 	private Status status;
 
 	@OneToOne(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
 	@JoinColumn(name = "organization_id", referencedColumnName = "id")
 	private OrganizationDetails organizationDetails;
 
-	@OneToOne
-	@JoinColumn(name = "role_id", referencedColumnName = "id")
+	@ManyToOne
+	@JoinColumn(name = "role_id")
 	private RolePermission role;
 
 }

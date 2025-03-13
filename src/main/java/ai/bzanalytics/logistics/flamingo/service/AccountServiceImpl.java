@@ -41,14 +41,18 @@ public class AccountServiceImpl implements AccountService {
 		user.setEmail(signUp.getEmail());
 		user.setPassword(signUp.getPassword());
 		Status unverifiedStatus = statusRepository.findByName("UNVERIFIED");
+		System.out.println("unverifiedStatus"  +unverifiedStatus);
+		user.setStatus(unverifiedStatus);
 		user.setFirstName(signUp.getFirstName());
 		user.setLastName(signUp.getLastName());
-		user.setStatus(unverifiedStatus);
-		System.out.println("unverifiedStatus"  +unverifiedStatus);
-		RolePermission role = rolePermissionRepository.findByRoleName("Viewer")
-			.orElseThrow(() -> new RuntimeException("Role not found"));
+
+	RolePermission role = rolePermissionRepository.findByRoleName("Viewer")
+		.orElseThrow(() -> new RuntimeException("Role not found"));
+	System.out.println("Role "  +role.getRoleName());
+
 		user.setRole(role);
 		user.setDepartment("");
+		System.out.println("user "  +user.toString());
 		user = repository.save(user);
 		repository.flush();
 		if (user.getUserId() != null) {
