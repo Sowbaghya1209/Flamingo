@@ -39,6 +39,6 @@ springdoc:
 jwt:
   secret: VZlCfdR7jyzI3bjMZwAZATxumgf4eOBvM5/y42BxlsDBzzBY6Xj1U7AWlT2GYw/HWp5NfcUdTctQn5G+G+ZKWw==
   access:
-    expiration: 900000
+    expiration: 86400000
   refresh:
     expiration: 604800000

@@ -206,10 +206,10 @@ public class ContainerController {
 			description = "Container status deleted successfully",
 			content = @Content(schema = @Schema(implementation = String.class))
 	)
-	public String deleteContainerStatus(@PathVariable Long id) {
+	public Object deleteContainerStatus(@PathVariable Long id) {
 		try {
-			containerStatusService.deleteContainerStatusById(id);
-			return "Container status deleted successfully!";
+			return containerStatusService.deleteContainerStatusById(id);
+
 		} catch (Exception e) {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Container status not found: " + e.getMessage(), e);
 		}
@@ -226,10 +226,9 @@ public class ContainerController {
 			description = "Construction material deleted successfully",
 			content = @Content(schema = @Schema(implementation = String.class))
 	)
-	public String deleteConstructionMaterial(@PathVariable Long id) {
+	public Object deleteConstructionMaterial(@PathVariable Long id) {
 		try {
-			constructionMaterialsService.deleteConstructionMaterialById(id);
-			return "Construction material deleted successfully!";
+			return constructionMaterialsService.deleteConstructionMaterialById(id);
 		} catch (Exception e) {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Construction material not found: " + e.getMessage(), e);
 		}
@@ -265,10 +264,9 @@ public class ContainerController {
 			description = "Construction size deleted successfully",
 			content = @Content(schema = @Schema(implementation = String.class))
 	)
-	public String deleteConstructionSize(@PathVariable Long id) {
+	public Object deleteConstructionSize(@PathVariable Long id) {
 		try {
-			constructionSizeService.deleteConstructionSizeById(id);
-			return "Construction size deleted successfully!";
+			return constructionSizeService.deleteConstructionSizeById(id);
 		} catch (Exception e) {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Construction size not found: " + e.getMessage(), e);
 		}

@@ -1,5 +1,6 @@
 package ai.bzanalytics.logistics.flamingo.utils;
 
+import ai.bzanalytics.logistics.flamingo.configuration.JwtConfig;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTDecodeException;
@@ -7,6 +8,7 @@ import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.exceptions.TokenExpiredException;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.auth0.jwt.interfaces.JWTVerifier;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.Date;
@@ -14,38 +16,33 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Component
+@RequiredArgsConstructor
 public class JwtUtil {
+	private final JwtConfig jwtConfig;
 
-	private static final String SECRET_KEY = "your-secret-key";
-
-	private static final long ACCESS_TOKEN_EXPIRATION = 15 * 60 * 1000;
-
-	private static final long REFRESH_TOKEN_EXPIRATION = 7 * 24 * 60 * 60 * 1000;
-
-	public static String generateJwtToken(String subject, Map<String, String> claims) {
-		Algorithm algorithm = Algorithm.HMAC256(SECRET_KEY);
-
+	public  String generateJwtToken(String subject, Map<String, String> claims) {
+		Algorithm algorithm = Algorithm.HMAC256(jwtConfig.getSecret());
 		var jwtBuilder = JWT.create()
 				.withSubject(subject)
 				.withIssuedAt(new Date())
-				.withExpiresAt(new Date(System.currentTimeMillis() + ACCESS_TOKEN_EXPIRATION));
+				.withExpiresAt(new Date(System.currentTimeMillis() + jwtConfig.getAccess().getExpiration()));
 
 		claims.forEach(jwtBuilder::withClaim);
 		return jwtBuilder.sign(algorithm);
 	}
 
-	public static String generateRefreshToken(String subject) {
-		Algorithm algorithm = Algorithm.HMAC256(SECRET_KEY);
+	public  String generateRefreshToken(String subject) {
+		Algorithm algorithm = Algorithm.HMAC256(jwtConfig.getSecret());
 		return JWT.create()
 				.withSubject(subject)
 				.withIssuedAt(new Date())
-				.withExpiresAt(new Date(System.currentTimeMillis() + REFRESH_TOKEN_EXPIRATION))
+				.withExpiresAt(new Date(System.currentTimeMillis() + jwtConfig.getRefresh().getExpiration()))
 				.sign(algorithm);
 	}
 
-	public static DecodedJWT verifyJwtToken(String token) {
+	public  DecodedJWT verifyJwtToken(String token) {
 		try {
-			Algorithm algorithm = Algorithm.HMAC256(SECRET_KEY);
+			Algorithm algorithm = Algorithm.HMAC256(jwtConfig.getSecret());
 			JWTVerifier verifier = JWT.require(algorithm).build();
 			return verifier.verify(token);
 		}
@@ -57,7 +54,7 @@ public class JwtUtil {
 		}
 	}
 
-	public static String refreshJwtToken(String refreshToken) {
+	public  String refreshJwtToken(String refreshToken) {
 		try {
 			DecodedJWT decodedJWT = JWT.decode(refreshToken);
 			String subject = decodedJWT.getSubject();

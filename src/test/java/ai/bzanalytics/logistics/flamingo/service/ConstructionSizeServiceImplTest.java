@@ -49,7 +49,7 @@ public class ConstructionSizeServiceImplTest {
 		String size = "Large";
 
 		doThrow(new RuntimeException("Failed to save")).when(constructionSizeRepository)
-			.save(any(ConstructionSize.class));
+				.save(any(ConstructionSize.class));
 
 		RuntimeException thrown = assertThrows(RuntimeException.class, () -> {
 			constructionSizeService.saveConstructionSize(size);
@@ -105,44 +105,44 @@ public class ConstructionSizeServiceImplTest {
 		ConstructionSize constructionSize = new ConstructionSize();
 		constructionSize.setId(1L);
 		constructionSize.setSize("Large");
-
 		Container container = new Container();
 		container.setContainerId("C123");
-
-		when(constructionSizeRepository.existsById(1L)).thenReturn(true);
+		ContainerDTO containerDTO = new ContainerDTO();
+		containerDTO.setContainerId(container.getContainerId());
 		when(constructionSizeRepository.findById(1L)).thenReturn(Optional.of(constructionSize));
 		when(containerRepository.findBySize(constructionSize)).thenReturn(List.of(container));
-
+		when(containerService.mapToContainerDTO(container)).thenReturn(containerDTO);
 		Object result = constructionSizeService.deleteConstructionSizeById(1L);
-
 		assertTrue(result instanceof List);
-		assertEquals(1, ((List<?>) result).size());
+		List<?> resultList = (List<?>) result;
+		assertEquals(1, resultList.size());
+		assertTrue(resultList.get(0) instanceof ContainerDTO);
+		assertEquals(containerDTO.getContainerId(), ((ContainerDTO) resultList.get(0)).getContainerId());
 	}
+
 
 	@Test
 	public void testDeleteConstructionSizeById_ConstructionSizeNotFound() {
-		when(constructionSizeRepository.existsById(999L)).thenReturn(false);
-
-
+		when(constructionSizeRepository.findById(999L)).thenReturn(Optional.empty());
 		assertThrows(NotFoundException.class, () -> {
 			constructionSizeService.deleteConstructionSizeById(999L);
 		});
 
+		verify(constructionSizeRepository, times(0)).deleteById(999L);
 	}
+
 
 	@Test
 	public void testDeleteConstructionSizeById_NoContainersUsingSize() {
 		ConstructionSize constructionSize = new ConstructionSize();
 		constructionSize.setId(1L);
 		constructionSize.setSize("Large");
-
-		when(constructionSizeRepository.existsById(1L)).thenReturn(true);
 		when(constructionSizeRepository.findById(1L)).thenReturn(Optional.of(constructionSize));
 		when(containerRepository.findBySize(constructionSize)).thenReturn(new ArrayList<>());
-
 		String result = (String) constructionSizeService.deleteConstructionSizeById(1L);
-
 		assertEquals("Construction size deleted successfully!", result);
+		verify(constructionSizeRepository, times(1)).deleteById(1L);
 	}
+
 
 }

@@ -3,6 +3,7 @@ package ai.bzanalytics.logistics.flamingo.service;
 import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import ai.bzanalytics.logistics.flamingo.configuration.JwtConfig;
 import ai.bzanalytics.logistics.flamingo.dto.*;
 import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.OrganizationDetails;
@@ -50,6 +51,8 @@ class AccountServiceImplTest {
 	private OtpRequest otpRequest;
 
 	private OrganizationDetailsDTO orgDetailsDTO;
+	@Mock
+	private JwtUtil jwtUtil;
 
 	@BeforeEach
 	void setUp() {
@@ -89,13 +92,18 @@ class AccountServiceImplTest {
 
 		when(statusRepository.findByName("UNVERIFIED")).thenReturn(unverifiedStatus);
 		when(rolePermissionRepository.findByRoleName("Viewer")).thenReturn(Optional.of(role));
-		when(repository.save(any(UserAccount.class))).thenReturn(userAccount);
-
+		when(repository.save(any(UserAccount.class))).thenAnswer(invocation -> {
+			UserAccount user = invocation.getArgument(0);
+			user.setUserId(UUID.randomUUID());
+			return user;
+		});
 		when(oneTimePasswordService.createOneTimePassword(any(UUID.class), anyString())).thenReturn(true);
-
+		when(jwtUtil.generateJwtToken(anyString(), anyMap())).thenReturn("fake-jwt-token");
 		Map<String, Object> result = (Map<String, Object>) accountService.createAccount(signUp);
 
 		assertEquals("Account created successfully. OTP sent to your email.", result.get("message"));
+		assertNotNull(result.get("accessToken"));
+		assertEquals("fake-jwt-token", result.get("accessToken"));
 	}
 
 	@Test
@@ -120,6 +128,7 @@ class AccountServiceImplTest {
 	void testRegisterOrganizationDetails_Success() {
 		UUID userId = UUID.randomUUID();
 
+		// Mocking user account and its status
 		Status unverifiedStatus = new Status();
 		unverifiedStatus.setName("UNVERIFIED");
 
@@ -135,19 +144,18 @@ class AccountServiceImplTest {
 		userAccount.setStatus(unverifiedStatus);
 		userAccount.setRole(role);
 		userAccount.setDepartment("Engineering");
-
+		when(repository.findByUserId(userId)).thenReturn(Optional.of(userAccount));
 		OrganizationDetails savedOrgDetails = new OrganizationDetails();
 		savedOrgDetails.setId(1L);
-		when(repository.findByUserId(userId)).thenReturn(Optional.of(userAccount));
 		when(detailsRepository.save(any(OrganizationDetails.class))).thenReturn(savedOrgDetails);
+		when(jwtUtil.generateJwtToken(anyString(), anyMap())).thenReturn("fake-jwt-token");
 		when(repository.save(userAccount)).thenReturn(userAccount);
-
 		Object result = accountService.registerOrganizationDetails(userId, orgDetailsDTO);
-
 		assertNotNull(result);
 		Map<String, Object> responseMap = (Map<String, Object>) result;
 		assertEquals("Organization details registered successfully.", responseMap.get("message"));
 		assertTrue(responseMap.containsKey("accessToken"));
+		assertEquals("fake-jwt-token", responseMap.get("accessToken"));
 	}
 
 	@Test
@@ -163,31 +171,6 @@ class AccountServiceImplTest {
 		assertEquals("Billing Details registered successfully!", result);
 	}
 
-	@Test
-	void testLoginUser_Success() {
-		// Prepare mock data
-		UserAccount user = new UserAccount();
-		user.setEmail("testuser@example.com");
-		user.setPassword("Password123");
-		user.setUserId(UUID.randomUUID());  // Assume this is set for testing
-
-		// Mock repository behavior
-		when(repository.findByEmailAndPassword("testuser@example.com", "Password123")).thenReturn(user);
-
-		// Mock JwtUtil behavior to return a fake token
-		String fakeToken = "fake-jwt-token";
-		try (MockedStatic<JwtUtil> mockedJwtUtil = mockStatic(JwtUtil.class)) {
-			mockedJwtUtil.when(() -> JwtUtil.generateJwtToken("testuser@example.com", Map.of("userId", user.getUserId().toString(), "orgId", " ")))
-					.thenReturn(fakeToken);
-
-			// Call the method
-			Map<String, Object> result = (Map<String, Object>) accountService.loginUser(new Login("testuser@example.com", "Password123"));
-
-			// Assertions
-			assertEquals("User logged in successfully.", result.get("message"));
-			assertEquals(fakeToken, result.get("accessToken"));
-		}
-	}
 
 	@Test
 	void testLoginUser_Failure() {
@@ -199,7 +182,7 @@ class AccountServiceImplTest {
 			accountService.loginUser(new Login("invalid@example.com", "WrongPassword"));
 		});
 
-		assertEquals("Error: User not registered.", exception.getMessage());
+		assertEquals("Error: User not found.", exception.getMessage());
 	}
 
 

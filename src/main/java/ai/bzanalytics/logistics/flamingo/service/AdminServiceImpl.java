@@ -30,7 +30,7 @@ public class AdminServiceImpl implements AdminService {
 	public String createUser(AdminDTO details) {
 		Optional<UserAccount> optionalUser = userRepository.findByEmail(details.getEmail());
 		if (optionalUser.isPresent()) {
-			throw new NotFoundException("User not found");
+			throw new NotFoundException("User already exists");
 		}
 		else {
 			UserAccount userAccount = new UserAccount();

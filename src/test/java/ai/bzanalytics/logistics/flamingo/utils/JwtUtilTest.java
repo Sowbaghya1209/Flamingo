@@ -1,24 +1,45 @@
 package ai.bzanalytics.logistics.flamingo.utils;
-
+import ai.bzanalytics.logistics.flamingo.configuration.JwtConfig;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.when;
 
 class JwtUtilTest {
 
 	private static final String SECRET_KEY = "your-secret-key";
-
 	private static final String SUBJECT = "user123";
 
+	@Mock
+	private JwtConfig jwtConfig;
+	@Mock
+	private JwtConfig.Expiration accessExpiration;
+
+	@Mock
+	private JwtConfig.Expiration refreshExpiration;
 	private JwtUtil jwtUtil;
 
 	@BeforeEach
 	void setUp() {
-		jwtUtil = new JwtUtil();
+		MockitoAnnotations.openMocks(this); // Initialize the mocks
+		jwtUtil = new JwtUtil(jwtConfig);
+		// Mock the behavior of the JwtConfig and Expiration objects
+		when(jwtConfig.getSecret()).thenReturn(SECRET_KEY);
+
+		// Mock the getAccess() and getRefresh() methods
+		when(jwtConfig.getAccess()).thenReturn(accessExpiration);
+		when(jwtConfig.getRefresh()).thenReturn(refreshExpiration);
+
+		// Mock JwtConfig's behavior for testing
+		when(jwtConfig.getSecret()).thenReturn(SECRET_KEY);
+		when(jwtConfig.getAccess().getExpiration()).thenReturn(900000L);  // 15 minutes
+		when(jwtConfig.getRefresh().getExpiration()).thenReturn(604800000L);  // 7 days
 	}
 
 	@Test
@@ -26,7 +47,7 @@ class JwtUtilTest {
 
 		Map<String, String> claims = Map.of("role", "admin");
 
-		String token = JwtUtil.generateJwtToken(SUBJECT, claims);
+		String token = jwtUtil.generateJwtToken(SUBJECT, claims);
 
 		assertNotNull(token);
 		assertTrue(token.split("\\.").length == 3, "Token should have 3 parts (header, payload, signature)");
@@ -39,7 +60,7 @@ class JwtUtilTest {
 	@Test
 	void generateRefreshToken_shouldReturnValidToken() {
 
-		String refreshToken = JwtUtil.generateRefreshToken(SUBJECT);
+		String refreshToken = jwtUtil.generateRefreshToken(SUBJECT);
 
 		assertNotNull(refreshToken);
 		assertTrue(refreshToken.startsWith("eyJ"));
@@ -48,9 +69,9 @@ class JwtUtilTest {
 	@Test
 	void verifyJwtToken_shouldReturnDecodedJWT_whenTokenIsValid() {
 
-		String validToken = JwtUtil.generateJwtToken(SUBJECT, Map.of());
+		String validToken = jwtUtil.generateJwtToken(SUBJECT, Map.of());
 
-		DecodedJWT decodedJWT = JwtUtil.verifyJwtToken(validToken);
+		DecodedJWT decodedJWT = jwtUtil.verifyJwtToken(validToken);
 
 		assertNotNull(decodedJWT);
 		assertEquals(SUBJECT, decodedJWT.getSubject());
@@ -61,7 +82,7 @@ class JwtUtilTest {
 		String expiredToken = "expired-token";
 
 		assertThrows(RuntimeException.class, () -> {
-			JwtUtil.verifyJwtToken(expiredToken);
+			jwtUtil.verifyJwtToken(expiredToken);
 		});
 	}
 
@@ -70,15 +91,15 @@ class JwtUtilTest {
 		String invalidToken = "invalid-token";
 
 		assertThrows(RuntimeException.class, () -> {
-			JwtUtil.verifyJwtToken(invalidToken);
+			jwtUtil.verifyJwtToken(invalidToken);
 		});
 	}
 
 	@Test
 	void refreshJwtToken_shouldReturnNewAccessToken_whenRefreshTokenIsValid() {
-		String validRefreshToken = JwtUtil.generateRefreshToken(SUBJECT);
+		String validRefreshToken = jwtUtil.generateRefreshToken(SUBJECT);
 
-		String newAccessToken = JwtUtil.refreshJwtToken(validRefreshToken);
+		String newAccessToken = jwtUtil.refreshJwtToken(validRefreshToken);
 
 		assertNotNull(newAccessToken);
 		assertTrue(newAccessToken.startsWith("eyJ"));
@@ -89,7 +110,7 @@ class JwtUtilTest {
 
 		String invalidRefreshToken = "invalid-refresh-token";
 		assertThrows(RuntimeException.class, () -> {
-			JwtUtil.refreshJwtToken(invalidRefreshToken);
+			jwtUtil.refreshJwtToken(invalidRefreshToken);
 		});
 	}
 
@@ -97,7 +118,7 @@ class JwtUtilTest {
 	void extractClaims_shouldReturnClaimsMap_whenTokenIsValid() {
 
 		Map<String, String> claims = Map.of("role", "admin");
-		String token = JwtUtil.generateJwtToken(SUBJECT, claims);
+		String token = jwtUtil.generateJwtToken(SUBJECT, claims);
 
 		Map<String, String> extractedClaims = JwtUtil.extractClaims(token);
 
@@ -115,5 +136,4 @@ class JwtUtilTest {
 			JwtUtil.extractClaims(invalidToken);
 		});
 	}
-
 }

@@ -7,10 +7,8 @@ public interface EditProfileService {
 
 	public boolean updateProfile(String email, SignUp editDetails);
 
-	public boolean updateUserAccount(String email, SignUp editDetails);
-
 	public SignUp getUserProfile(String email);
 
-	public UserDetails getUserDetails(String email);
+
 
 }

@@ -18,7 +18,6 @@ public class EditProfileServiceImpl implements EditProfileService {
 
 	@Override
 	public boolean updateProfile(String email, SignUp editDetails) {
-
 		Optional<UserAccount> optionalUser = repository.findByEmail(email);
 		UserAccount userAccount = optionalUser.orElseThrow(() -> new NotFoundException("User not found"));
 		if (userAccount != null) {
@@ -31,6 +30,9 @@ public class EditProfileServiceImpl implements EditProfileService {
 			if (editDetails.getLastName() != null) {
 				userAccount.setLastName(editDetails.getLastName());
 			}
+			if(editDetails.getPassword()!=null) {
+				userAccount.setPassword(editDetails.getPassword());
+			}
 
 			repository.save(userAccount);
 			return true;
@@ -39,16 +41,6 @@ public class EditProfileServiceImpl implements EditProfileService {
 		return false;
 	}
 
-	public boolean updateUserAccount(String email, SignUp editDetails) {
-		Optional<UserAccount> optionalUser = repository.findByEmail(email);
-		UserAccount userAccount = optionalUser.orElseThrow(() -> new NotFoundException("User not found"));
-		if (userAccount != null) {
-			userAccount.setPassword(editDetails.getPassword());
-			repository.save(userAccount);
-			return true;
-		}
-		return false;
-	}
 
 	public SignUp getUserProfile(String email) {
 		Optional<UserAccount> optionalUser = repository.findByEmail(email);
@@ -57,20 +49,10 @@ public class EditProfileServiceImpl implements EditProfileService {
 		dto.setUserId(userAccount.getUserId());
 		dto.setEmail(userAccount.getEmail());
 		dto.setPassword(userAccount.getPassword());
+		dto.setFirstName(userAccount.getFirstName());
+		dto.setLastName(userAccount.getLastName());
 		return dto;
 	}
 
-	public UserDetails getUserDetails(String email) {
-		Optional<UserAccount> optionalUser = repository.findByEmail(email);
-		UserAccount userAccount = optionalUser.orElseThrow(() -> new NotFoundException("User not found"));
-		UserDetails dto = new UserDetails();
-		if (userAccount != null) {
-			dto.setFirstName(userAccount.getFirstName());
-			dto.setLastName(userAccount.getLastName());
-			dto.setDepartment(userAccount.getDepartment());
-			dto.setRole(userAccount.getRole().getRoleName());
-		}
-		return dto;
-	}
 
 }

@@ -68,28 +68,6 @@ class EditProfileServiceImplTest {
 		assertEquals("User not found", exception.getMessage());
 	}
 
-	@Test
-	void testUpdateUserAccount_Success() {
-
-		when(repository.findByEmail("user@example.com")).thenReturn(Optional.of(userAccount));
-
-		boolean result = editProfileService.updateUserAccount("user@example.com", signUpDetails);
-
-		assertTrue(result);
-		assertEquals("newpassword123", userAccount.getPassword());
-	}
-
-	@Test
-	void testUpdateUserAccount_UserNotFound() {
-
-		when(repository.findByEmail("user@example.com")).thenReturn(Optional.empty());
-
-		RuntimeException exception = assertThrows(RuntimeException.class, () -> {
-			editProfileService.updateUserAccount("user@example.com", signUpDetails);
-		});
-
-		assertEquals("User not found", exception.getMessage());
-	}
 
 	@Test
 	void testGetUserProfile_Success() {
@@ -114,33 +92,6 @@ class EditProfileServiceImplTest {
 		assertEquals("User not found", exception.getMessage());
 	}
 
-	@Test
-	void testGetUserDetails_Success() {
 
-		when(repository.findByEmail("user@example.com")).thenReturn(Optional.of(userAccount));
-		RolePermission role = new RolePermission();
-		role.setRoleName("Admin");
-
-		userAccount.setRole(role);
-
-		UserDetails result = editProfileService.getUserDetails("user@example.com");
-
-		assertNotNull(result);
-		assertEquals("John", result.getFirstName());
-		assertEquals("Doe", result.getLastName());
-		assertEquals("Admin", result.getRole());
-	}
-
-	@Test
-	void testGetUserDetails_UserNotFound() {
-
-		when(repository.findByEmail("user@example.com")).thenReturn(Optional.empty());
-
-		RuntimeException exception = assertThrows(RuntimeException.class, () -> {
-			editProfileService.getUserDetails("user@example.com");
-		});
-
-		assertEquals("User not found", exception.getMessage());
-	}
 
 }
