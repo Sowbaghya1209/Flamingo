@@ -66,44 +66,44 @@ public class ContainerSettingsServiceImpl implements ContainerSettingsService {
 
 	public Object deleteContainerGradeById(Long id) {
 		Optional<ContainerGrade> grade = containerGradeRepository.findById(id);
-
 		if (grade.isPresent()) {
 			List<Container> containersUsingGrade = containerRepository.findAllByGrade(grade.get());
-
 			if (!containersUsingGrade.isEmpty()) {
-				List<ContainerDTO> containerDTOs = new ArrayList<>();
-
-				for (Container container : containersUsingGrade) {
-					ContainerDTO containerDTO = containerService.mapToContainerDTO(container);
-					containerDTOs.add(containerDTO);
-				}
-				return containerDTOs;
+				List<String> containerIds = containersUsingGrade.stream()
+						.map(Container::getContainerId)
+						.collect(Collectors.toList());
+				String errorMessage = "Container grade is currently in use by the following container(s): "
+						+ containerIds.stream()
+						.map(String::valueOf)
+						.collect(Collectors.joining(", "));
+				throw new NotFoundException(errorMessage);
 			}
+
 			containerGradeRepository.deleteById(id);
 			return "Container grade deleted successfully!";
 		}
-
 		throw new NotFoundException("Container grade not found!");
 	}
 
 	public Object deleteContainerDamageTypeById(Long id) {
 		Optional<ContainerDamageType> containerDamageType = containerDamageTypeRepository.findById(id);
 		if (containerDamageType.isPresent()) {
-			List<Container> containerswithDamageType = containerRepository
-				.findAllByDamageType(containerDamageType.get());
-
-			if (!containerswithDamageType.isEmpty()) {
-				List<ContainerDTO> containerDTOs = new ArrayList<>();
-
-				for (Container container : containerswithDamageType) {
-					ContainerDTO containerDTO = containerService.mapToContainerDTO(container);
-					containerDTOs.add(containerDTO);
-				}
-				return containerDTOs;
+			List<Container> containersWithDamageType = containerRepository.findAllByDamageType(containerDamageType.get());
+			if (!containersWithDamageType.isEmpty()) {
+				List<String> containerIds = containersWithDamageType.stream()
+						.map(Container::getContainerId)
+						.collect(Collectors.toList());
+				String errorMessage = "Container damage type is currently in use by the following container(s): "
+						+ containerIds.stream()
+						.map(String::valueOf)
+						.collect(Collectors.joining(", "));
+				throw new NotFoundException(errorMessage);
 			}
+
 			containerDamageTypeRepository.deleteById(id);
-			return "Container damage type deleted successfully";
+			return "Container damage type deleted successfully!";
 		}
+
 		throw new NotFoundException("Container damage type not found!");
 	}
 

@@ -10,6 +10,7 @@ import java.util.List;
 @NoArgsConstructor
 @Builder
 public class BookingMasterDTO {
+	private Long id;
 
 	private String customer;
 

@@ -4,8 +4,11 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Entity
 @AllArgsConstructor
@@ -52,12 +55,6 @@ public class Container {
 	@ManyToOne
 	@JoinColumn(name = "grade_id")
 	private ContainerGrade grade;
-	@ManyToOne
-	@JoinColumn(name = "gate_in_id")
-	private GateIn gateIn;
-	@ManyToOne
-	@JoinColumn(name = "gate_out_id")
-	private GateOut gateOut;
 
 
 }

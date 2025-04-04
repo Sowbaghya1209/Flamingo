@@ -15,7 +15,7 @@ import java.util.List;
 @NoArgsConstructor
 @Builder
 public class GateOutDTO {
-
+	private Long id;
 	private List<ContainerDTO> containerDTOList;
 
 	private String vesselName;

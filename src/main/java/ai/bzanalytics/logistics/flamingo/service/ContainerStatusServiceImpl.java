@@ -51,15 +51,17 @@ public class ContainerStatusServiceImpl implements ContainerStatusService {
 	public Object deleteContainerStatusById(Long id) {
 		if (containerStatusRepository.existsById(id)) {
 			ContainerStatus status = containerStatusRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("Container status not found"));
+					.orElseThrow(() -> new RuntimeException("Container status not found"));
 			List<Container> containersUsingStatus = containerRepository.findByStatus(status);
 			if (!containersUsingStatus.isEmpty()) {
-				List<ContainerDTO> containerDTOs = new ArrayList<>();
-				for (Container container : containersUsingStatus) {
-					ContainerDTO containerDTO = containerService.mapToContainerDTO(container);
-					containerDTOs.add(containerDTO);
-				}
-				return containerDTOs;
+				List<String> containerIds = containersUsingStatus.stream()
+						.map(Container::getContainerId)
+						.collect(Collectors.toList());
+				String errorMessage = "Container status is currently in use by the following container(s): "
+						+ containerIds.stream()
+						.map(String::valueOf)
+						.collect(Collectors.joining(", "));
+				throw new NotFoundException(errorMessage);
 			}
 
 			containerStatusRepository.deleteById(id);

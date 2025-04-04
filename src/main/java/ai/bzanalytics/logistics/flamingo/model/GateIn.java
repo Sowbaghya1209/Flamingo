@@ -90,7 +90,9 @@ public class GateIn {
 	@Column(name = "prev_on_hire_loc")
 	private String prevOnHireLoc;
 
-	@OneToMany(mappedBy = "gateIn")
+
+	@OneToMany(cascade = CascadeType.ALL)
+	@JoinColumn(name = "gate_in_id")
 	private List<Container> containerList;
 
 }

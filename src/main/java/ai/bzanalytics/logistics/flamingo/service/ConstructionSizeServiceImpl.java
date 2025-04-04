@@ -38,12 +38,10 @@ public class ConstructionSizeServiceImpl implements ConstructionSizeService {
 		}
 	}
 
-	// Get all construction sizes and convert them to DTOs
 	public List<ConstructionSizeDTO> getAllConstructionSizes() {
-		// Fetch all construction sizes from the database
+
 		List<ConstructionSize> constructionSizes = constructionSizeRepository.findAll();
 
-		// Convert each ConstructionSize to ConstructionSizeDTO
 		return constructionSizes.stream()
 				.map(constructionSize -> new ConstructionSizeDTO(constructionSize.getId(), constructionSize.getSize()))
 				.collect(Collectors.toList());
@@ -55,25 +53,29 @@ public class ConstructionSizeServiceImpl implements ConstructionSizeService {
 	}
 
 	public Object deleteConstructionSizeById(Long id) {
+
+		// Check if the construction size exists
 		Optional<ConstructionSize> constructionSize = constructionSizeRepository.findById(id);
 		if (constructionSize.isPresent()) {
-				List<Container> constructionSizeList = containerRepository
-						.findBySize(constructionSize.get());
-				if (!constructionSizeList.isEmpty()) {
-					List<ContainerDTO> containerDTOs = new ArrayList<>();
-					for (Container container : constructionSizeList) {
-						ContainerDTO containerDTO = containerService.mapToContainerDTO(container);
-						System.out.println("containerDTO" +containerDTO);
-						containerDTOs.add(containerDTO);
-					}
+			List<Container> constructionSizeList = containerRepository.findBySize(constructionSize.get());
+			if (!constructionSizeList.isEmpty()) {
+				List<String> containerIds = constructionSizeList.stream()
+						.map(Container::getContainerId)
+						.collect(Collectors.toList());
+				String errorMessage = "Construction size is currently in use by the following container(s): "
+						+ containerIds.stream()
+						.map(String::valueOf)
+						.collect(Collectors.joining(", "));
+				throw new NotFoundException(errorMessage);
 
-					return containerDTOs;
 				}
 				constructionSizeRepository.deleteById(id);
 				return "Construction size deleted successfully!";
+
 			}
 			throw new NotFoundException("Construction size not found!");
 		}
 
 	}
+
 

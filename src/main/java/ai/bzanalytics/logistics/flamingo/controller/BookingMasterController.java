@@ -123,9 +123,9 @@ public class BookingMasterController {
 			responseCode = "204",
 			description = "Booking Master deleted successfully"
 	)
-	public void deleteBooking(@PathVariable Long id) {
+	public String deleteBooking(@PathVariable Long id) {
 		try {
-			bookingMasterService.deleteBookingById(id);
+			return bookingMasterService.deleteBookingById(id);
 		} catch (Exception e) {
 			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
 					"Error deleting booking: " + e.getMessage(), e);
@@ -148,9 +148,9 @@ public class BookingMasterController {
 			description = "Booking not found",
 			content = @Content(schema = @Schema(implementation = String.class))
 	)
-	public BookingMasterDTO getBookingByBookingNo(@RequestParam String bookingNo) {
+	public List<BookingMasterDTO> getBookingByBookingNo(@RequestParam String bookingNo) {
 		try {
-			return bookingMasterService.getBookingByBookingNo(bookingNo);
+			return bookingMasterService.searchBookingByBookingNo(bookingNo);
 		} catch (Exception e) {
 			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
 					"Error retrieving booking: " + e.getMessage(), e);

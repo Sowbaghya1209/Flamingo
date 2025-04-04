@@ -1,6 +1,7 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
 import ai.bzanalytics.logistics.flamingo.dto.ConstructionMaterialsDTO;
+import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
 import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.ConstructionMaterials;
 import ai.bzanalytics.logistics.flamingo.model.Container;
@@ -109,17 +110,25 @@ public class ConstructionMaterialServiceImplTest {
 
 	@Test
 	public void testDeleteConstructionMaterialById_Success_WithContainers() {
+		Container container = new Container();
+		container.setContainerId("CONTAINER123");
+
 		List<Container> containers = new ArrayList<>();
 		containers.add(container);
 		when(constructionMaterialRepository.existsById(1L)).thenReturn(true);
 		when(constructionMaterialRepository.findById(1L)).thenReturn(Optional.of(constructionMaterial));
 		when(containerRepository.findByConstructionMaterial(constructionMaterial)).thenReturn(containers);
+		String expectedErrorMessage = "Construction material is currently in use by the following container(s): "
+				+ container.getContainerId();
 
-		Object result = constructionMaterialService.deleteConstructionMaterialById(1L);
+		NotFoundException thrown = assertThrows(NotFoundException.class, () -> {
+			constructionMaterialService.deleteConstructionMaterialById(1L);
+		});
 
-		assertTrue(result instanceof List);
-		assertEquals(1, ((List<?>) result).size());
+		assertEquals(expectedErrorMessage, thrown.getMessage());
 	}
+
+
 
 	@Test
 	public void testDeleteConstructionMaterialById_NotFound() {

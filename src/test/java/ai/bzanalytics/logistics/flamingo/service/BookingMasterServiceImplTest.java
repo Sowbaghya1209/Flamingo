@@ -2,6 +2,7 @@ package ai.bzanalytics.logistics.flamingo.service;
 
 import ai.bzanalytics.logistics.flamingo.dto.BookingMasterDTO;
 import ai.bzanalytics.logistics.flamingo.dto.ContainerDetailDTO;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.BookingMaster;
 import ai.bzanalytics.logistics.flamingo.model.ConstructionSize;
 import ai.bzanalytics.logistics.flamingo.model.ContainerDetail;
@@ -72,11 +73,16 @@ class BookingMasterServiceImplTest {
 
 	@Test
 	void testDeleteBookingById_Success() {
+		BookingMaster bookingMaster = new BookingMaster();
+		bookingMaster.setId(1L);
+		when(bookingMasterRepository.existsById(1L)).thenReturn(true);
+		when(bookingMasterRepository.findById(1L)).thenReturn(Optional.of(bookingMaster));
 		doNothing().when(bookingMasterRepository).deleteById(anyLong());
-		bookingMasterService.deleteBookingById(1L);
-
-		verify(bookingMasterRepository, times(1)).deleteById(anyLong());
+		String result = bookingMasterService.deleteBookingById(1L);
+		verify(bookingMasterRepository, times(1)).deleteById(1L);
+		assertEquals("Booking details deleted successfully!", result);
 	}
+
 
 	@Test
 	void testGetBookingById_Success() {
@@ -198,26 +204,31 @@ class BookingMasterServiceImplTest {
 		mockedSize.setSize("40f");
 		BookingMaster bookingMaster = new BookingMaster();
 		bookingMaster.setBookingNo("BKG123");
-		ContainerDetail detailsDto = new ContainerDetail(1L, mockedSize, 2);
-		bookingMaster.setContainerDetails(List.of(detailsDto));
-		when(bookingMasterRepository.findByBookingNo(anyString())).thenReturn(Optional.of(bookingMaster));
-		BookingMasterDTO result = bookingMasterService.getBookingByBookingNo("BKG123");
+		ContainerDetail containerDetail = new ContainerDetail(1L, mockedSize, 2);
+		bookingMaster.setContainerDetails(List.of(containerDetail));
+		when(bookingMasterRepository.findByBookingIdLikeSubstring("BKG123")).thenReturn(List.of(bookingMaster));
 
-		assert (result != null);
-		assert (result.getBookingNo().equals("BKG123"));
+		List<BookingMasterDTO> result = bookingMasterService.searchBookingByBookingNo("BKG123");
+
+		assertNotNull(result, "The result list should not be null.");
+		assertFalse(result.isEmpty(), "The result list should not be empty.");
+
+		BookingMasterDTO resultBooking = result.get(0);
+		assertEquals("BKG123", resultBooking.getBookingNo(), "The booking number should match.");
+
+		assertNotNull(resultBooking.getContainerDetails(), "Container details should not be null.");
+		assertEquals(1, resultBooking.getContainerDetails().size(), "Container details size should be 1.");
+		assertEquals("40f", resultBooking.getContainerDetails().get(0).getSize(), "The container size should match.");
 	}
-
 	@Test
 	void testGetBookingByBookingNo_Failure() {
+		when(bookingMasterRepository.findByBookingIdLikeSubstring("BKG123")).thenReturn(List.of());
+		NotFoundException exception = assertThrows(NotFoundException.class, () -> {
+			bookingMasterService.searchBookingByBookingNo("BKG123");
+		});
 
-		when(bookingMasterRepository.findByBookingNo(anyString())).thenReturn(Optional.empty());
-
-		try {
-			bookingMasterService.getBookingByBookingNo("BKG123");
-		}
-		catch (RuntimeException e) {
-			assert (e.getMessage().contains("BookingMaster not found with bookingNo"));
-		}
+		assertTrue(exception.getMessage().contains("No bookings found matching the search criteria."),
+				"The exception message should contain 'No bookings found matching the search criteria.'");
 	}
 
 	@Test

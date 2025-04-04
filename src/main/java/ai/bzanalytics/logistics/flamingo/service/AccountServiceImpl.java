@@ -48,9 +48,10 @@ public class AccountServiceImpl implements AccountService {
 		user.setFirstName(signUp.getFirstName());
 		user.setLastName(signUp.getLastName());
 
-	RolePermission role = rolePermissionRepository.findByRoleName("Viewer")
-		.orElseThrow(() -> new RuntimeException("Role not found"));
-	System.out.println("Role "  +role.getRoleName());
+		RolePermission role = rolePermissionRepository.findByRoleName("Viewer")
+				.orElseThrow(() -> new RuntimeException("Role not found"));
+		System.out.println("Role "  +role.getRoleName());
+
 
 		user.setRole(role);
 		user.setDepartment("");
@@ -103,7 +104,7 @@ public class AccountServiceImpl implements AccountService {
 
 	public String registerBillingDetails(Long orgId, BillingInfoDTO billingInfoDTO) {
 		OrganizationDetails organizationDetails = detailsRepository.findById(orgId)
-			.orElseThrow(() -> new RuntimeException("Organization not found"));
+				.orElseThrow(() -> new RuntimeException("Organization not found"));
 		organizationDetails.setBillingInfo(setBillingInfo(billingInfoDTO));
 		organizationDetails.setBillingAddressInfo(setBillingAddressInfo(organizationDetails, billingInfoDTO));
 		detailsRepository.save(organizationDetails);
@@ -118,7 +119,9 @@ public class AccountServiceImpl implements AccountService {
 			throw new NotFoundException("Error: User not found.");
 		}
 
+
 		Object registrationStatus = checkRegistrationSteps(user.getUserId());
+
 
 		if (!user.getStatus().getName().equals("VERIFIED")) {
 			String generatedOtp = generateOtp();
@@ -126,6 +129,7 @@ public class AccountServiceImpl implements AccountService {
 			emailService.sendOtpEmail(login.getEmail(), generatedOtp);
 			return Map.of("message", "OTP verification is pending. Please verify your email.", "step2", false);
 		}
+
 
 		if (user.getOrganizationDetails() == null) {
 			return Map.of("message", "Organization details pending.", "step2", false);
@@ -139,8 +143,9 @@ public class AccountServiceImpl implements AccountService {
 		if (registrationStatus instanceof Map && ((Map) registrationStatus).containsKey("message")) {
 			String accessToken = jwtUtil.generateJwtToken(login.getEmail(),
 					Map.of("userId", user.getUserId().toString(), "orgId", user.getOrganizationDetails().getId().toString()));
-			return Map.of("message", "User logged in successfully.", "accessToken", accessToken, "email", user.getEmail());
+			return Map.of("message", "User logged in successfully.", "accessToken", accessToken, "email", user.getEmail(),"OrganizationId",user.getOrganizationDetails().getId());
 		}
+
 
 		return Map.of("message", "User already registered");
 	}
@@ -177,7 +182,7 @@ public class AccountServiceImpl implements AccountService {
 	}
 
 	public BillingAddressInfo setBillingAddressInfo(OrganizationDetails organizationDetails,
-			BillingInfoDTO billingAddressDTO) {
+													BillingInfoDTO billingAddressDTO) {
 		BillingAddressInfo billingAddressInfo = new BillingAddressInfo();
 		if (billingAddressDTO.isUseCurrentBillingAddress()) {
 			billingAddressInfo.setCountry(organizationDetails.getCountry());

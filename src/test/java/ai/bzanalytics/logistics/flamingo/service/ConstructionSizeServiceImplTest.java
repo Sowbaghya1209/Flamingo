@@ -16,6 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -107,18 +108,23 @@ public class ConstructionSizeServiceImplTest {
 		constructionSize.setSize("Large");
 		Container container = new Container();
 		container.setContainerId("C123");
-		ContainerDTO containerDTO = new ContainerDTO();
-		containerDTO.setContainerId(container.getContainerId());
+
+		container.setSize(constructionSize);
+
+		List<Container> containers = new ArrayList<>();
+		containers.add(container);
+		String expectedErrorMessage = "Construction size is currently in use by the following container(s): "
+				+ "C123";
 		when(constructionSizeRepository.findById(1L)).thenReturn(Optional.of(constructionSize));
-		when(containerRepository.findBySize(constructionSize)).thenReturn(List.of(container));
-		when(containerService.mapToContainerDTO(container)).thenReturn(containerDTO);
-		Object result = constructionSizeService.deleteConstructionSizeById(1L);
-		assertTrue(result instanceof List);
-		List<?> resultList = (List<?>) result;
-		assertEquals(1, resultList.size());
-		assertTrue(resultList.get(0) instanceof ContainerDTO);
-		assertEquals(containerDTO.getContainerId(), ((ContainerDTO) resultList.get(0)).getContainerId());
+		when(containerRepository.findBySize(constructionSize)).thenReturn(containers);
+		NotFoundException thrown = assertThrows(NotFoundException.class, () -> {
+			constructionSizeService.deleteConstructionSizeById(1L);
+		});
+
+		assertEquals(expectedErrorMessage, thrown.getMessage());
 	}
+
+
 
 
 	@Test

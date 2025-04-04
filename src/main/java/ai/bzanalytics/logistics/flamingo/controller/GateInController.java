@@ -14,6 +14,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+
 @Log4j2
 @RestController
 @RequestMapping("/api/V1/gatein")
@@ -46,5 +48,53 @@ public class GateInController {
 		}
 	}
 
+	@GetMapping("/{id}")
+	@Operation(
+			summary = "Get GateIn by ID",
+			description = "Fetch GateIn details based on its ID."
+	)
+	@ApiResponse(
+			responseCode = "200",
+			description = "GateIn details fetched successfully",
+			content = @Content(schema = @Schema(implementation = GateInDTO.class))
+	)
+	@ApiResponse(
+			responseCode = "404",
+			description = "GateIn record not found",
+			content = @Content(schema = @Schema(implementation = String.class))
+	)
+	public GateInDTO getGateInById(@PathVariable Long id) {
+		try {
+			return gateInService.getGateInById(id);
+		} catch (Exception e) {
+			log.error("Error fetching GateIn data for ID {}: ", id, e);
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+					"GateIn record with ID " + id + " not found", e);
+		}
+	}
+	@GetMapping
+	@Operation(
+			summary = "Get GateIn by ID",
+			description = "Fetch GateIn details based on its ID."
+	)
+	@ApiResponse(
+			responseCode = "200",
+			description = "GateIn details fetched successfully",
+			content = @Content(schema = @Schema(implementation = GateInDTO.class))
+	)
+	@ApiResponse(
+			responseCode = "404",
+			description = "GateIn record not found",
+			content = @Content(schema = @Schema(implementation = String.class))
+	)
+	public List<GateInDTO>  getAllGateIn() {
+		try {
+			return gateInService.getAllGateInDetails();
+		} catch (Exception e) {
+
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+					"GateIn record not found", e);
+		}
+	}
 
 }

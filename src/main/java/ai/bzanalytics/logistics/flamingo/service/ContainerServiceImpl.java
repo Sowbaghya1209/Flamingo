@@ -1,6 +1,7 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
 import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
+import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.*;
 import ai.bzanalytics.logistics.flamingo.repo.*;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +29,10 @@ public class ContainerServiceImpl implements ContainerService {
 	private final ContainerDamageTypeRepository damageTypeRepository;
 
 	private final ContainerRepository containerRepository;
+
+	private final GateInRepository gateInRepository;
+
+	private final GateOutRepository gateOutRepository;
 
 	public String addContainer(ContainerDTO containerDTO) {
 		ConstructionSize size = sizeRepository.findBySize(containerDTO.getSize())
@@ -93,6 +98,7 @@ public class ContainerServiceImpl implements ContainerService {
 
 	public ContainerDTO mapToContainerDTO(Container container) {
 		ContainerDTO dto = new ContainerDTO();
+		dto.setId(container.getId());
 		dto.setContainerId(container.getContainerId());
 		dto.setVendorName(container.getVendorName());
 		dto.setManufacturedDate(container.getManufacturedDate());
@@ -117,8 +123,6 @@ public class ContainerServiceImpl implements ContainerService {
 		container.setVendorName(containerDTO.getVendorName());
 		container.setManufacturedDate(containerDTO.getManufacturedDate());
 		container.setCscDetail(containerDTO.getCscDetail());
-
-		// Convert each DTO property to the model
 		ConstructionSize size = sizeRepository.findBySize(containerDTO.getSize())
 			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Size not found"));
 		container.setSize(size);
@@ -146,6 +150,108 @@ public class ContainerServiceImpl implements ContainerService {
 		container.setCha(containerDTO.getCha());
 
 		return container;
+	}
+
+
+	public void deleteContainer(Long containerId) {
+		Optional<Container> containerOptional = containerRepository.findById(containerId);
+		if (containerOptional.isPresent()) {
+			Container container = containerOptional.get();
+			List<GateIn> gateInList = gateInRepository.findAll();
+			List<GateOut> gateOutList = gateOutRepository.findAll();
+			boolean isAssociatedWithGateIn = gateInList.stream()
+					.anyMatch(gateIn -> gateIn.getContainerList().contains(container));
+			boolean isAssociatedWithGateOut = gateOutList.stream()
+					.anyMatch(gateOut -> gateOut.getContainerList().contains(container));
+			if (isAssociatedWithGateIn || isAssociatedWithGateOut) {
+				throw new NotFoundException("Container is associated with a GateIn or GateOut and cannot be deleted.");
+			}
+
+			try {
+				containerRepository.deleteById(containerId);
+			} catch (Exception ex) {
+				throw new NotFoundException("Error while deleting container.");
+			}
+
+		} else {
+			throw new NotFoundException("Container not found.");
+		}
+	}
+
+	public String updateContainer(Long containerId, ContainerDTO containerDTO) {
+		Container existingContainer = containerRepository.findById(containerId)
+				.orElseThrow(() -> new NotFoundException("Container not found"));
+		List<GateIn> gateInList = gateInRepository.findAll();
+		List<GateOut> gateOutList = gateOutRepository.findAll();
+
+		boolean isAssociatedWithGateIn = gateInList.stream()
+				.anyMatch(gateIn -> gateIn.getContainerList().contains(existingContainer));
+
+		boolean isAssociatedWithGateOut = gateOutList.stream()
+				.anyMatch(gateOut -> gateOut.getContainerList().contains(existingContainer));
+
+		if (isAssociatedWithGateIn || isAssociatedWithGateOut) {
+			throw new NotFoundException("Container is associated with a GateIn or GateOut and cannot be updated.");
+		}
+
+		existingContainer.setContainerId(containerDTO.getContainerId());
+		existingContainer.setVendorName(containerDTO.getVendorName());
+		existingContainer.setManufacturedDate(containerDTO.getManufacturedDate());
+		existingContainer.setCscDetail(containerDTO.getCscDetail());
+		ConstructionSize size = sizeRepository.findBySize(containerDTO.getSize())
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Size not found"));
+		existingContainer.setSize(size);
+
+		ConstructionMaterials constructionMaterial = constructionMaterialRepository
+				.findByMaterial(containerDTO.getConstructionMaterial())
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Construction material not found"));
+		existingContainer.setConstructionMaterial(constructionMaterial);
+
+		ContainerStatus status = statusRepository.findByStatus(containerDTO.getStatus())
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Status not found"));
+		existingContainer.setStatus(status);
+
+		ContainerGrade grade = gradeRepository.findByContainerGrade(containerDTO.getGrade())
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Grade not found"));
+		existingContainer.setGrade(grade);
+
+		ContainerDamageType damageType = damageTypeRepository.findByDamageType(containerDTO.getDamageType())
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Damage Type not found"));
+		existingContainer.setDamageType(damageType);
+		existingContainer.setSuitableCargo(containerDTO.getSuitableCargo());
+		existingContainer.setGrossWeight(containerDTO.getGrossWeight());
+		existingContainer.setTireWeight(containerDTO.getTireWeight());
+		existingContainer.setCha(containerDTO.getCha());
+
+		containerRepository.save(existingContainer);
+		return "Container updated successfully!";
+	}
+
+	public List<ContainerDTO> searchContainersById(String searchQuery) {
+		System.out.println(searchQuery+" searchQuery");
+		List<Container> containers = containerRepository.findByContainerIdLikeSubstring(searchQuery + "%");
+
+		if (containers.isEmpty()) {
+			throw new NotFoundException("No containers found matching the search criteria.");
+		}
+
+		return containers.stream().map(container -> ContainerDTO.builder()
+						.id(container.getId())
+						.containerId(container.getContainerId())
+						.vendorName(container.getVendorName())
+						.constructionMaterial(container.getConstructionMaterial().getMaterial())
+						.cscDetail(container.getCscDetail())
+						.size(container.getSize().getSize())
+						.manufacturedDate(container.getManufacturedDate())
+						.damageType(container.getDamageType().getDamageType())
+						.status(container.getStatus().getStatus())
+						.suitableCargo(container.getSuitableCargo())
+						.tireWeight(container.getTireWeight())
+						.grossWeight(container.getGrossWeight())
+						.cha(container.getCha())
+						.grade(container.getGrade().getContainerGrade())
+						.build())
+				.collect(Collectors.toList());
 	}
 
 }

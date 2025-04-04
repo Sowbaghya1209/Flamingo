@@ -2,6 +2,8 @@ package ai.bzanalytics.logistics.flamingo.service;
 
 import ai.bzanalytics.logistics.flamingo.dto.BookingMasterDTO;
 import ai.bzanalytics.logistics.flamingo.model.BookingMaster;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -15,8 +17,8 @@ public interface BookingMasterService {
 
 	public BookingMasterDTO updateBooking(Long id, BookingMasterDTO bookingMasterDTO);
 
-	public void deleteBookingById(Long id);
+	public String deleteBookingById(Long id);
 
-	public BookingMasterDTO getBookingByBookingNo(String bookingNo);
+	public List<BookingMasterDTO> searchBookingByBookingNo(String bookingNo);
 
 }

@@ -20,7 +20,8 @@ public class GateOut {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-	@OneToMany(mappedBy = "gateOut")
+	@OneToMany(cascade = CascadeType.ALL)
+	@JoinColumn(name = "gate_out_id")
 	private List<Container> containerList;
 
 	private String vesselName;

@@ -10,7 +10,9 @@ import ai.bzanalytics.logistics.flamingo.repo.BookingMasterRepository;
 import ai.bzanalytics.logistics.flamingo.repo.ConstructionSizeRepository;
 import ai.bzanalytics.logistics.flamingo.repo.ContainerDetailsRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,8 +35,12 @@ public class BookingMasterServiceImpl implements BookingMasterService {
 		return "Booking master Saved successfully";
 	}
 
-	public void deleteBookingById(Long id) {
+	public String deleteBookingById(Long id) {
+		if (!bookingMasterRepository.existsById(id)) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking Id not found!");
+		}
 		bookingMasterRepository.deleteById(id);
+		return "Booking details deleted successfully!";
 	}
 
 	public BookingMaster convertToEntity(BookingMasterDTO bookingMasterDTO) {
@@ -55,7 +61,7 @@ public class BookingMasterServiceImpl implements BookingMasterService {
 			ContainerDetail containerDetails = new ContainerDetail();
 			containerDetails.setNumberOfContainers(containerDetailsDTO.getNumberOfContainers());
 			ConstructionSize size = constructionSizeRepository.findBySize(containerDetailsDTO.getSize())
-				.orElseThrow(() -> new NotFoundException("Construction not available"));
+				.orElseThrow(() -> new NotFoundException("Construction size not available"));
 			containerDetails.setConstructionSize(size);
 			containerDetailsList.add(containerDetails);
 		}
@@ -66,6 +72,7 @@ public class BookingMasterServiceImpl implements BookingMasterService {
 
 	public BookingMasterDTO convertToDto(BookingMaster bookingMaster) {
 		BookingMasterDTO dto = new BookingMasterDTO();
+		dto.setId(bookingMaster.getId());
 		dto.setCustomer(bookingMaster.getCustomer());
 		dto.setBookingNo(bookingMaster.getBookingNo());
 		dto.setDate(bookingMaster.getDate());
@@ -143,10 +150,15 @@ public class BookingMasterServiceImpl implements BookingMasterService {
 			.orElseThrow(() -> new NotFoundException("BookingMaster not found with id: " + id));
 	}
 
-	public BookingMasterDTO getBookingByBookingNo(String bookingNo) {
-		BookingMaster bookingMaster = bookingMasterRepository.findByBookingNo(bookingNo)
-			.orElseThrow(() -> new NotFoundException("BookingMaster not found with bookingNo: " + bookingNo));
-		return convertToDto(bookingMaster);
+	public List<BookingMasterDTO> searchBookingByBookingNo(String bookingNo) {
+		List<BookingMaster> bookings = bookingMasterRepository.findByBookingIdLikeSubstring(bookingNo);
+		if (bookings.isEmpty()) {
+			throw new NotFoundException("No bookings found matching the search criteria.");
+		}
+		return bookings.stream()
+				.map(this::convertToDto)  // Convert each BookingMaster entity to BookingMasterDTO
+				.collect(Collectors.toList());
 	}
+
 
 }

@@ -15,6 +15,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -99,26 +100,34 @@ public class ContainerStatusServiceImplTest {
 		assertFalse(result.isPresent());
 	}
 
-	// Test case for deleteContainerStatusById
+
 	@Test
 	public void testDeleteContainerStatusById_ContainerStatusFound_ContainersUsingStatus() {
 		ContainerStatus containerStatus = new ContainerStatus();
 		containerStatus.setId(1L);
 		containerStatus.setStatus("Active");
-
 		Container container1 = new Container();
 		container1.setContainerId("C123");
+
 		Container container2 = new Container();
 		container2.setContainerId("C456");
 
+		List<Container> containers = List.of(container1, container2);
+		List<String> containerIds = containers.stream()
+				.map(Container::getContainerId)
+				.collect(Collectors.toList());
+		String expectedErrorMessage = "Container status is currently in use by the following container(s): "
+				+ String.join(", ", containerIds);
 		when(containerStatusRepository.existsById(1L)).thenReturn(true);
 		when(containerStatusRepository.findById(1L)).thenReturn(Optional.of(containerStatus));
-		when(containerRepository.findByStatus(containerStatus)).thenReturn(List.of(container1, container2));
+		when(containerRepository.findByStatus(containerStatus)).thenReturn(containers);
+		NotFoundException thrown = assertThrows(NotFoundException.class, () -> {
+			containerStatusService.deleteContainerStatusById(1L);
+		});
 
-		Object result = containerStatusService.deleteContainerStatusById(1L);
-		assertTrue(result instanceof List);
-		assertEquals(2, ((List<?>) result).size());
+		assertEquals(expectedErrorMessage, thrown.getMessage());
 	}
+
 
 	@Test
 	public void testDeleteContainerStatusById_ContainerStatusNotFound() {

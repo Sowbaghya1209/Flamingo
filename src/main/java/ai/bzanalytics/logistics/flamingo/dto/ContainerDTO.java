@@ -14,6 +14,8 @@ import java.time.LocalDate;
 @Builder
 public class ContainerDTO {
 
+	private Long id;
+
 	private String containerId;
 
 	private String vendorName;

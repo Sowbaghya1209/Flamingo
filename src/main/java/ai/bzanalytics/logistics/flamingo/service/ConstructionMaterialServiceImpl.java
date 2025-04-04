@@ -57,12 +57,16 @@ public class ConstructionMaterialServiceImpl implements ConstructionMaterialServ
 				.orElseThrow(() -> new NotFoundException("Construction material not found"));
 			List<Container> containersUsingMaterial = containerRepository.findByConstructionMaterial(material);
 			if (!containersUsingMaterial.isEmpty()) {
-				List<ContainerDTO> containerDTOs = new ArrayList<>();
-				for (Container container : containersUsingMaterial) {
-					ContainerDTO containerDTO = containerService.mapToContainerDTO(container);
-					containerDTOs.add(containerDTO);
-				}
-				return containerDTOs;
+				List<String> containerIds = containersUsingMaterial.stream()
+						.map(Container::getContainerId)
+						.collect(Collectors.toList());
+
+				String errorMessage = "Construction material is currently in use by the following container(s): "
+						+ containerIds.stream()
+						.map(String::valueOf)
+						.collect(Collectors.joining(", "));
+
+				throw new NotFoundException(errorMessage);
 			}
 			constructionMaterialRepository.deleteById(id);
 			return "Construction material deleted successfully!";

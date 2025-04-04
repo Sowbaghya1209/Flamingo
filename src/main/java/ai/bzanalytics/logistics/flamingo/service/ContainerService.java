@@ -19,4 +19,9 @@ public interface ContainerService {
 
 	public Container mapToContainer(ContainerDTO containerDTO);
 
+	public void deleteContainer(Long containerId);
+
+	public String updateContainer(Long containerId, ContainerDTO containerDTO);
+	public List<ContainerDTO> searchContainersById(String searchQuery);
+
 }

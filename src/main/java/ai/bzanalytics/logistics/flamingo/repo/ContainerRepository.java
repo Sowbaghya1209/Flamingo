@@ -2,6 +2,8 @@ package ai.bzanalytics.logistics.flamingo.repo;
 
 import ai.bzanalytics.logistics.flamingo.model.*;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -22,4 +24,7 @@ public interface ContainerRepository extends JpaRepository<Container, Long> {
 
 	List<Container> findByStatus(ContainerStatus status);
 
+	@Query("SELECT c FROM Container c WHERE LOWER(c.containerId) LIKE LOWER(CONCAT('%', :searchQuery, '%'))")
+	List<Container> findByContainerIdLikeSubstring(@Param("searchQuery") String searchQuery);
 }
+

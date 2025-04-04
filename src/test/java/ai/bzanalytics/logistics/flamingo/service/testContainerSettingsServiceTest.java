@@ -22,6 +22,7 @@ import org.mockito.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class testContainerSettingsServiceTest {
 
@@ -103,7 +104,6 @@ public class testContainerSettingsServiceTest {
 		assertEquals("Transport", result.get(0).getMoveType());
 		assertEquals("Storage", result.get(1).getMoveType());
 	}
-
 	@Test
 	public void testDeleteContainerGradeById_Used() {
 		ContainerGrade grade = new ContainerGrade();
@@ -112,17 +112,22 @@ public class testContainerSettingsServiceTest {
 
 		Container container = new Container();
 		container.setGrade(grade);
+		container.setContainerId("C123");
 		List<Container> containers = List.of(container);
-
+		List<String> containerIds = containers.stream()
+				.map(Container::getContainerId)
+				.collect(Collectors.toList());
+		String expectedErrorMessage = "Container grade is currently in use by the following container(s): "
+				+ String.join(", ", containerIds);
 		when(containerGradeRepository.findById(1L)).thenReturn(Optional.of(grade));
 		when(containerRepository.findAllByGrade(grade)).thenReturn(containers);
-		when(containerService.mapToContainerDTO(container)).thenReturn(new ContainerDTO());
+		NotFoundException thrown = assertThrows(NotFoundException.class, () -> {
+			containerSettingsService.deleteContainerGradeById(1L);
+		});
 
-		Object result = containerSettingsService.deleteContainerGradeById(1L);
-
-		assertTrue(result instanceof List);
-		assertEquals(1, ((List<?>) result).size());
+		assertEquals(expectedErrorMessage, thrown.getMessage());
 	}
+
 
 	@Test
 	public void testDeleteContainerGradeById_NotUsed() {
@@ -141,24 +146,28 @@ public class testContainerSettingsServiceTest {
 
 	@Test
 	public void testDeleteContainerDamageTypeById_Used() {
-
 		ContainerDamageType damageType = new ContainerDamageType();
 		damageType.setId(1L);
 		damageType.setDamageType("Minor");
 
 		Container container = new Container();
+		container.setContainerId("C123");
 		container.setDamageType(damageType);
 		List<Container> containers = List.of(container);
-
+		List<String> containerIds = containers.stream()
+				.map(Container::getContainerId)
+				.collect(Collectors.toList());
+		String expectedErrorMessage = "Container damage type is currently in use by the following container(s): "
+				+ String.join(", ", containerIds);
 		when(containerDamageTypeRepository.findById(1L)).thenReturn(Optional.of(damageType));
 		when(containerRepository.findAllByDamageType(damageType)).thenReturn(containers);
-		when(containerService.mapToContainerDTO(container)).thenReturn(new ContainerDTO());
+		NotFoundException thrown = assertThrows(NotFoundException.class, () -> {
+			containerSettingsService.deleteContainerDamageTypeById(1L);
+		});
 
-		Object result = containerSettingsService.deleteContainerDamageTypeById(1L);
-
-		assertTrue(result instanceof List);
-		assertEquals(1, ((List<?>) result).size());
+		assertEquals(expectedErrorMessage, thrown.getMessage());
 	}
+
 
 	@Test
 	public void testDeleteContainerMoveTypeById_Exists() {

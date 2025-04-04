@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -62,6 +63,64 @@ public class GateInServiceImpl implements GateInService {
 			.build();
 
 		gateInRepository.save(gateIn);
+	}
+	public List<GateInDTO> getAllGateInDetails() {
+		List<GateIn> gateIns = gateInRepository.findAll();
+
+		if (gateIns.isEmpty()) {
+			throw new NotFoundException("No GateIn records found.");
+		}
+
+		return gateIns.stream().map(this::mapToGateInDTO).collect(Collectors.toList());
+	}
+	public GateInDTO getGateInById(Long id) {
+		GateIn gateIn = gateInRepository.findById(id)
+				.orElseThrow(() -> new NotFoundException("GateIn record with ID " + id + " not found"));
+
+		return mapToGateInDTO(gateIn);
+	}
+	private GateInDTO mapToGateInDTO(GateIn gateIn) {
+
+		List<ContainerDTO> containerDTOList = new ArrayList<>();
+		for (Container container : gateIn.getContainerList()) {
+			ContainerDTO containerDTO = ContainerDTO.builder()
+					.containerId(container.getContainerId())
+					.build();
+
+			containerDTOList.add(containerDTO);
+		}
+		return GateInDTO.builder()
+				.id(gateIn.getId())
+				.vesselName(gateIn.getVesselName())
+				.voyageNumber(gateIn.getVoyageNumber())
+				.gateInDate(gateIn.getGateInDate())
+				.consignee(gateIn.getConsignee())
+				.blDate(gateIn.getBlDate())
+				.cargo1(gateIn.getCargo1())
+				.remark1(gateIn.getRemark1())
+				.cargo2(gateIn.getCargo2())
+				.remark2(gateIn.getRemark2())
+				.inPass(gateIn.getInPass())
+				.doNo(gateIn.getDoNo())
+				.validity(gateIn.getValidity())
+				.doDate(gateIn.getDoDate())
+				.transporter(gateIn.getTransporter())
+				.trailerNo(gateIn.getTrailerNo())
+				.driverName(gateIn.getDriverName())
+				.driverContact(gateIn.getDriverContact())
+				.time(gateIn.getTime())
+				.movement(gateIn.getMovement())
+				.destuffArea(gateIn.getDestuffArea())
+				.shipperName(gateIn.getShipperName())
+				.remark(gateIn.getRemark())
+				.offHireParty(gateIn.getOffHireParty())
+				.acceptanceNo(gateIn.getAcceptanceNo())
+				.billing(gateIn.getBilling())
+				.dppLimit(gateIn.getDppLimit())
+				.prevOnHireDt(gateIn.getPrevOnHireDt())
+				.prevOnHireLoc(gateIn.getPrevOnHireLoc())
+				.containerDTOList(containerDTOList)
+				.build();
 	}
 
 }

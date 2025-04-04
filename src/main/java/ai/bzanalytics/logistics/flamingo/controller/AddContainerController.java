@@ -88,4 +88,91 @@ public class AddContainerController {
 					"Error retrieving container: " + e.getMessage(), e);
 		}
 	}
+
+	@DeleteMapping("/{id}")
+	@Operation(
+			summary = "Delete Container by ID",
+			description = "Delete a specific container from the system if not in use by any booking or gate records."
+	)
+	@SwaggerErrorResponses
+	@ApiResponse(
+			responseCode = "200",
+			description = "Container deleted successfully",
+			content = @Content(schema = @Schema(implementation = String.class))
+	)
+	@ApiResponse(
+			responseCode = "400",
+			description = "Container is in use and cannot be deleted",
+			content = @Content(schema = @Schema(implementation = String.class))
+	)
+	@ApiResponse(
+			responseCode = "404",
+			description = "Container not found",
+			content = @Content(schema = @Schema(implementation = String.class))
+	)
+	public void deleteContainerById(@PathVariable Long id) {
+		try {
+			containerService.deleteContainer(id);
+		} catch (ResponseStatusException e) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Container not found");
+		} catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+					"Error deleting container: " + e.getMessage(), e);
+		}
+	}
+
+	@PutMapping("/{id}")
+	@Operation(
+			summary = "Update an existing Container",
+			description = "Update the details of a specific container based on its ID."
+	)
+	@ApiResponse(
+			responseCode = "200",
+			description = "Container updated successfully",
+			content = @Content(schema = @Schema(implementation = String.class))
+	)
+	@ApiResponse(
+			responseCode = "400",
+			description = "Error updating container",
+			content = @Content(schema = @Schema(implementation = String.class))
+	)
+	@ApiResponse(
+			responseCode = "404",
+			description = "Container not found",
+			content = @Content(schema = @Schema(implementation = String.class))
+	)
+	public String updateContainer(@PathVariable Long id, @RequestBody ContainerDTO containerDTO) {
+		try {
+			return containerService.updateContainer(id, containerDTO);
+		} catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+					"Error updating container: " + e.getMessage(), e);
+		}
+	}
+
+	@GetMapping("/search")
+	@Operation(
+			summary = "Search containers by partial ID",
+			description = "Search containers based on a partial match of the container ID."
+	)
+	@ApiResponse(
+			responseCode = "200",
+			description = "Containers matching search criteria found",
+			content = @Content(schema = @Schema(implementation = List.class))
+	)
+	@ApiResponse(
+			responseCode = "404",
+			description = "No containers found matching search criteria",
+			content = @Content(schema = @Schema(implementation = String.class))
+	)
+	public List<ContainerDTO> searchContainers(@RequestParam String query) {
+		try {
+			return containerService.searchContainersById(query);
+		} catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+					"Error searching container: " + e.getMessage(), e);
+		}
+	}
 }
+
+
