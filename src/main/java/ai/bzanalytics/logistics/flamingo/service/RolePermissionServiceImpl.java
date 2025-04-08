@@ -73,4 +73,17 @@ public class RolePermissionServiceImpl implements RolePermissionService {
 			.collect(Collectors.toList());
 	}
 
+	public RolePermissionDTO getById(Long id) {
+		Optional<RolePermission> roleOptional = roleRepository.findById(id);
+		if (roleOptional.isPresent()) {
+			RolePermission rolePermission = roleOptional.get();
+			return new RolePermissionDTO(rolePermission.getId(), rolePermission.getRoleName(),
+					rolePermission.isHasDashboardAccess(), rolePermission.isHasReportsAccess(),
+					rolePermission.isHasBillingAccess(), rolePermission.isHasUserManagementAccess(),
+					rolePermission.isHasSettingsAccess(), rolePermission.isHasSupportAccess());
+		} else {
+			throw new NotFoundException("Role with ID " + id + " not found.");
+		}
+	}
+
 }

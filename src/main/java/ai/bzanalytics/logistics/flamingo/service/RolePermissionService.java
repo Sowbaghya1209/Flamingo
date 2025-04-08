@@ -13,5 +13,6 @@ public interface RolePermissionService {
 	public String deleteRolePermissionsById(Long id);
 
 	public List<RolePermissionDTO> getAllRolesWithPermissions();
+	public RolePermissionDTO getById(Long id);
 
 }

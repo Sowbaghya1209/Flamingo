@@ -2,7 +2,6 @@ package ai.bzanalytics.logistics.flamingo.controller;
 
 import ai.bzanalytics.logistics.flamingo.dto.GateOutDTO;
 import ai.bzanalytics.logistics.flamingo.service.GateOutService;
-import ai.bzanalytics.logistics.flamingo.service.ContainerService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -24,7 +23,6 @@ import java.util.List;
 public class GateOutController {
 
 	private final GateOutService gateOutService;
-	private final ContainerService containerService;
 
 	@PostMapping("/save")
 	@ResponseStatus(HttpStatus.CREATED)
@@ -39,9 +37,9 @@ public class GateOutController {
 	)
 	public String saveGateOutData(@RequestBody GateOutDTO gateOutDTO) {
 		try {
-			return gateOutService.saveGateOutData(gateOutDTO);
+			gateOutService.saveGateOutData(gateOutDTO);
+			return "GateOut saved successfully!";
 		} catch (Exception e) {
-			log.error("Error saving gate out data: ", e);
 			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
 					"Error saving gate out data: " + e.getMessage(), e);
 		}
@@ -50,45 +48,101 @@ public class GateOutController {
 	@GetMapping("/{id}")
 	@Operation(
 			summary = "Get GateOut by ID",
-			description = "Fetch the gate out details based on gate out ID."
+			description = "Fetch GateOut details based on its ID."
 	)
 	@ApiResponse(
 			responseCode = "200",
-			description = "GateOut retrieved successfully",
+			description = "GateOut details fetched successfully",
 			content = @Content(schema = @Schema(implementation = GateOutDTO.class))
 	)
 	@ApiResponse(
 			responseCode = "404",
-			description = "GateOut not found",
+			description = "GateOut record not found",
 			content = @Content(schema = @Schema(implementation = String.class))
 	)
 	public GateOutDTO getGateOutById(@PathVariable Long id) {
 		try {
 			return gateOutService.getGateOutById(id);
 		} catch (Exception e) {
-			log.error("Error fetching GateOut with ID {}: ", id, e);
+			log.error("Error fetching GateOut data for ID {}: ", id, e);
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-					"GateOut with ID " + id + " not found");
+					"GateOut record with ID " + id + " not found", e);
 		}
 	}
 
-	@GetMapping("/all")
+	@GetMapping
 	@Operation(
-			summary = "Get All GateOuts",
-			description = "Fetch all gate out details."
+			summary = "Get All GateOut Records",
+			description = "Fetch all GateOut details."
 	)
 	@ApiResponse(
 			responseCode = "200",
-			description = "All GateOut data retrieved successfully",
+			description = "GateOut details fetched successfully",
 			content = @Content(schema = @Schema(implementation = GateOutDTO.class))
+	)
+	@ApiResponse(
+			responseCode = "404",
+			description = "No GateOut records found",
+			content = @Content(schema = @Schema(implementation = String.class))
 	)
 	public List<GateOutDTO> getAllGateOuts() {
 		try {
 			return gateOutService.getAllGateOuts();
 		} catch (Exception e) {
-			log.error("Error fetching all GateOut data: ", e);
-			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
-					"Error fetching all GateOut data: " + e.getMessage(), e);
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+					"No GateOut records found", e);
+		}
+	}
+
+	@PutMapping("/{id}")
+	@Operation(
+			summary = "Update GateOut Data",
+			description = "Update an existing GateOut record based on its ID."
+	)
+	@ApiResponse(
+			responseCode = "200",
+			description = "GateOut data updated successfully",
+			content = @Content(schema = @Schema(implementation = String.class))
+	)
+	@ApiResponse(
+			responseCode = "404",
+			description = "GateOut record not found for updating",
+			content = @Content(schema = @Schema(implementation = String.class))
+	)
+	public String updateGateOutData(@PathVariable Long id, @RequestBody GateOutDTO gateOutDTO) {
+		try {
+			gateOutService.updateGateOut(id, gateOutDTO);
+			return "GateOut updated successfully!";
+		} catch (Exception e) {
+			log.error("Error updating GateOut data for ID {}: ", id, e);
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+					"Error updating GateOut data for ID " ,e);
+		}
+	}
+
+	@DeleteMapping("/{id}")
+	@Operation(
+			summary = "Delete GateOut Data",
+			description = "Delete an existing GateOut record based on its ID."
+	)
+	@ApiResponse(
+			responseCode = "200",
+			description = "GateOut data deleted successfully",
+			content = @Content(schema = @Schema(implementation = String.class))
+	)
+	@ApiResponse(
+			responseCode = "404",
+			description = "GateOut record not found for deletion",
+			content = @Content(schema = @Schema(implementation = String.class))
+	)
+	public String deleteGateOutData(@PathVariable Long id) {
+		try {
+			gateOutService.deleteGateOut(id);
+			return "GateOut deleted successfully!";
+		} catch (Exception e) {
+			log.error("Error deleting GateOut data for ID {}: ", id, e);
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+					"Error deleting GateOut data for ID ", e);
 		}
 	}
 }

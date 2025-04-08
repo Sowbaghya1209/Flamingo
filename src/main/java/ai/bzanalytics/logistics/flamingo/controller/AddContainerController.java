@@ -79,7 +79,7 @@ public class AddContainerController {
 			description = "Container not found",
 			content = @Content(schema = @Schema(implementation = String.class))
 	)
-	public ContainerDTO getContainerById(@PathVariable String id) {
+	public ContainerDTO getContainerById(@PathVariable Long id) {
 		try {
 			return containerService.getContainerById(id)
 					.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Container not found"));

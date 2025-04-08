@@ -106,4 +106,24 @@ public class RolePermissionController {
 					"Error getting all roles: " + e.getMessage());
 		}
 	}
+
+	@GetMapping("/{roleId}")
+	@Operation(
+			summary = "Get Role by ID",
+			description = "Retrieve a specific role and its associated permissions by role ID."
+	)
+	@SwaggerErrorResponses
+	@ApiResponse(
+			responseCode = "200",
+			description = "Role and permissions retrieved successfully",
+			content = @Content(schema = @Schema(implementation = RolePermissionDTO.class))
+	)
+	public RolePermissionDTO getRoleById(@PathVariable Long roleId) {
+		try {
+			return roleService.getById(roleId);
+		} catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+					"Error retrieving role with ID " + roleId + ": " + e.getMessage());
+		}
+	}
 }

@@ -31,36 +31,36 @@ public class GateInServiceImpl implements GateInService {
 			containers.add(container);
 		}
 		GateIn gateIn = GateIn.builder()
-			.vesselName(gateInDTO.getVesselName())
-			.voyageNumber(gateInDTO.getVoyageNumber())
-			.gateInDate(gateInDTO.getGateInDate())
-			.consignee(gateInDTO.getConsignee())
-			.blDate(gateInDTO.getBlDate())
-			.cargo1(gateInDTO.getCargo1())
-			.remark1(gateInDTO.getRemark1())
-			.cargo2(gateInDTO.getCargo2())
-			.remark2(gateInDTO.getRemark2())
-			.inPass(gateInDTO.getInPass())
-			.doNo(gateInDTO.getDoNo())
-			.validity(gateInDTO.getValidity())
-			.doDate(gateInDTO.getDoDate())
-			.transporter(gateInDTO.getTransporter())
-			.trailerNo(gateInDTO.getTrailerNo())
-			.driverName(gateInDTO.getDriverName())
-			.driverContact(gateInDTO.getDriverContact())
-			.time(gateInDTO.getTime())
-			.movement(gateInDTO.getMovement())
-			.destuffArea(gateInDTO.getDestuffArea())
-			.shipperName(gateInDTO.getShipperName())
-			.remark(gateInDTO.getRemark())
-			.offHireParty(gateInDTO.getOffHireParty())
-			.acceptanceNo(gateInDTO.getAcceptanceNo())
-			.billing(gateInDTO.getBilling())
-			.dppLimit(gateInDTO.getDppLimit())
-			.prevOnHireDt(gateInDTO.getPrevOnHireDt())
-			.prevOnHireLoc(gateInDTO.getPrevOnHireLoc())
-			.containerList(containers)
-			.build();
+				.vesselName(gateInDTO.getVesselName())
+				.voyageNumber(gateInDTO.getVoyageNumber())
+				.gateInDate(gateInDTO.getGateInDate())
+				.consignee(gateInDTO.getConsignee())
+				.blDate(gateInDTO.getBlDate())
+				.cargo1(gateInDTO.getCargo1())
+				.remark1(gateInDTO.getRemark1())
+				.cargo2(gateInDTO.getCargo2())
+				.remark2(gateInDTO.getRemark2())
+				.inPass(gateInDTO.getInPass())
+				.doNo(gateInDTO.getDoNo())
+				.validity(gateInDTO.getValidity())
+				.doDate(gateInDTO.getDoDate())
+				.transporter(gateInDTO.getTransporter())
+				.trailerNo(gateInDTO.getTrailerNo())
+				.driverName(gateInDTO.getDriverName())
+				.driverContact(gateInDTO.getDriverContact())
+				.time(gateInDTO.getTime())
+				.movement(gateInDTO.getMovement())
+				.destuffArea(gateInDTO.getDestuffArea())
+				.shipperName(gateInDTO.getShipperName())
+				.remark(gateInDTO.getRemark())
+				.offHireParty(gateInDTO.getOffHireParty())
+				.acceptanceNo(gateInDTO.getAcceptanceNo())
+				.billing(gateInDTO.getBilling())
+				.dppLimit(gateInDTO.getDppLimit())
+				.prevOnHireDt(gateInDTO.getPrevOnHireDt())
+				.prevOnHireLoc(gateInDTO.getPrevOnHireLoc())
+				.containerList(containers)
+				.build();
 
 		gateInRepository.save(gateIn);
 	}
@@ -122,5 +122,60 @@ public class GateInServiceImpl implements GateInService {
 				.containerDTOList(containerDTOList)
 				.build();
 	}
+
+
+
+	public void updateGateIn(Long id, GateInDTO gateInDTO) {
+		GateIn existingGateIn = gateInRepository.findById(id)
+				.orElseThrow(() -> new NotFoundException("GateIn record with ID " + id + " not found"));
+		List<Container> containers = new ArrayList<>();
+
+		for (ContainerDTO containerDTO : gateInDTO.getContainerDTOList()) {
+			Container container = containerRepository.findByContainerId(containerDTO.getContainerId())
+					.orElseThrow(() -> new NotFoundException("Container with ID " + containerDTO.getContainerId() + " not found"));
+			containers.add(container);
+		}
+
+		existingGateIn.setContainerList(containers);
+		existingGateIn.setVesselName(gateInDTO.getVesselName());
+		existingGateIn.setVoyageNumber(gateInDTO.getVoyageNumber());
+		existingGateIn.setGateInDate(gateInDTO.getGateInDate());
+		existingGateIn.setConsignee(gateInDTO.getConsignee());
+		existingGateIn.setBlDate(gateInDTO.getBlDate());
+		existingGateIn.setCargo1(gateInDTO.getCargo1());
+		existingGateIn.setRemark1(gateInDTO.getRemark1());
+		existingGateIn.setCargo2(gateInDTO.getCargo2());
+		existingGateIn.setRemark2(gateInDTO.getRemark2());
+		existingGateIn.setInPass(gateInDTO.getInPass());
+		existingGateIn.setDoNo(gateInDTO.getDoNo());
+		existingGateIn.setValidity(gateInDTO.getValidity());
+		existingGateIn.setDoDate(gateInDTO.getDoDate());
+		existingGateIn.setTransporter(gateInDTO.getTransporter());
+		existingGateIn.setTrailerNo(gateInDTO.getTrailerNo());
+		existingGateIn.setDriverName(gateInDTO.getDriverName());
+		existingGateIn.setDriverContact(gateInDTO.getDriverContact());
+		existingGateIn.setTime(gateInDTO.getTime());
+		existingGateIn.setMovement(gateInDTO.getMovement());
+		existingGateIn.setDestuffArea(gateInDTO.getDestuffArea());
+		existingGateIn.setShipperName(gateInDTO.getShipperName());
+		existingGateIn.setRemark(gateInDTO.getRemark());
+		existingGateIn.setOffHireParty(gateInDTO.getOffHireParty());
+		existingGateIn.setAcceptanceNo(gateInDTO.getAcceptanceNo());
+		existingGateIn.setBilling(gateInDTO.getBilling());
+		existingGateIn.setDppLimit(gateInDTO.getDppLimit());
+		existingGateIn.setPrevOnHireDt(gateInDTO.getPrevOnHireDt());
+		existingGateIn.setPrevOnHireLoc(gateInDTO.getPrevOnHireLoc());
+
+		gateInRepository.save(existingGateIn);
+	}
+
+	public void deleteGateIn(Long id) {
+		GateIn gateIn = gateInRepository.findById(id)
+				.orElseThrow(() -> new NotFoundException("GateIn record with ID " + id + " not found"));
+
+		gateInRepository.delete(gateIn);
+	}
+
+
 
 }

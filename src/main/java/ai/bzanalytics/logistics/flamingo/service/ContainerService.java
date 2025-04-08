@@ -13,7 +13,7 @@ public interface ContainerService {
 
 	public List<ContainerDTO> getAllContainers();
 
-	public Optional<ContainerDTO> getContainerById(String id);
+	public Optional<ContainerDTO> getContainerById(Long id);
 
 	public ContainerDTO mapToContainerDTO(Container container);
 

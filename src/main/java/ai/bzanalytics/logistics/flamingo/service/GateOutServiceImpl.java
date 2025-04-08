@@ -110,6 +110,47 @@ public class GateOutServiceImpl implements GateOutService {
 				.containerDTOList(containerDTOList)
 				.build();
 	}
+	public String updateGateOut(Long id, GateOutDTO gateOutDTO) {
+		GateOut existingGateOut = gateOutRepository.findById(id)
+				.orElseThrow(() -> new NotFoundException("GateOut with ID " + id + " not found"));
+		List<Container> containers = new ArrayList<>();
+		for (ContainerDTO containerDTO : gateOutDTO.getContainerDTOList()) {
+			Container container = containerRepository.findByContainerId(containerDTO.getContainerId())
+					.orElseThrow(() -> new NotFoundException("Container with ID " + containerDTO.getContainerId() + " not found"));
+			containers.add(container);
+		}
+		existingGateOut.setContainerList(containers);
+		existingGateOut.setVesselName(gateOutDTO.getVesselName());
+		existingGateOut.setVoyageNumber(gateOutDTO.getVoyageNumber());
+		existingGateOut.setGateOutDate(gateOutDTO.getGateOutDate());
+		existingGateOut.setStuffing(gateOutDTO.getStuffing());
+		existingGateOut.setTemp(gateOutDTO.getTemp());
+		existingGateOut.setStatus(gateOutDTO.getStatus());
+		existingGateOut.setOutPass(gateOutDTO.getOutPass());
+		existingGateOut.setBookingNo(gateOutDTO.getBookingNo());
+		existingGateOut.setDoValidity(gateOutDTO.getDoValidity());
+		existingGateOut.setShipperReleaseNo(gateOutDTO.getShipperReleaseNo());
+		existingGateOut.setTransporter(gateOutDTO.getTransporter());
+		existingGateOut.setTrailerNo(gateOutDTO.getTrailerNo());
+		existingGateOut.setDriverName(gateOutDTO.getDriverName());
+		existingGateOut.setDriverContact(gateOutDTO.getDriverContact());
+		existingGateOut.setOutTime(gateOutDTO.getOutTime());
+		existingGateOut.setMovement(gateOutDTO.getMovement());
+		existingGateOut.setRemark(gateOutDTO.getRemark());
+		existingGateOut.setLeasingReleaseNo(gateOutDTO.getLeasingReleaseNo());
+		existingGateOut.setOnHireCustomer(gateOutDTO.getOnHireCustomer());
 
+
+		gateOutRepository.save(existingGateOut);
+		return "GateOut data updated successfully!";
+	}
+
+	public String deleteGateOut(Long id) {
+		GateOut existingGateOut = gateOutRepository.findById(id)
+				.orElseThrow(() -> new NotFoundException("GateOut with ID " + id + " not found"));
+		gateOutRepository.delete(existingGateOut);
+		return "GateOut data deleted successfully!";
+	}
 
 }
+

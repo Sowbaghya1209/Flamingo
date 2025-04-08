@@ -41,8 +41,7 @@ public class GateInController {
 		try {
 			gateInService.saveGateIn(gateInDTO);
 			return "GateIn saved successfully!";
-		}
-		catch (Exception e) {
+		} catch (Exception e) {
 			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
 					"Error saving gate in data: " + e.getMessage(), e);
 		}
@@ -72,10 +71,11 @@ public class GateInController {
 					"GateIn record with ID " + id + " not found", e);
 		}
 	}
+
 	@GetMapping
 	@Operation(
-			summary = "Get GateIn by ID",
-			description = "Fetch GateIn details based on its ID."
+			summary = "Get All GateIn Records",
+			description = "Fetch all GateIn details."
 	)
 	@ApiResponse(
 			responseCode = "200",
@@ -84,17 +84,67 @@ public class GateInController {
 	)
 	@ApiResponse(
 			responseCode = "404",
-			description = "GateIn record not found",
+			description = "No GateIn records found",
 			content = @Content(schema = @Schema(implementation = String.class))
 	)
-	public List<GateInDTO>  getAllGateIn() {
+	public List<GateInDTO> getAllGateIn() {
 		try {
 			return gateInService.getAllGateInDetails();
 		} catch (Exception e) {
-
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND,
 					"GateIn record not found", e);
 		}
 	}
 
+	@PutMapping("/{id}")
+	@Operation(
+			summary = "Update GateIn Data",
+			description = "Update an existing GateIn record based on its ID."
+	)
+	@ApiResponse(
+			responseCode = "200",
+			description = "GateIn data updated successfully",
+			content = @Content(schema = @Schema(implementation = String.class))
+	)
+	@ApiResponse(
+			responseCode = "404",
+			description = "GateIn record not found for updating",
+			content = @Content(schema = @Schema(implementation = String.class))
+	)
+	public String updateGateInData(@PathVariable Long id, @RequestBody GateInDTO gateInDTO) {
+		try {
+			gateInService.updateGateIn(id, gateInDTO);
+			return "GateIn updated successfully!";
+		} catch (Exception e) {
+			log.error("Error updating GateIn data for ID {}: ", id, e);
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+					"Error updating GateIn data for ID", e);
+		}
+	}
+
+	@DeleteMapping("/{id}")
+	@Operation(
+			summary = "Delete GateIn Data",
+			description = "Delete an existing GateIn record based on its ID."
+	)
+	@ApiResponse(
+			responseCode = "200",
+			description = "GateIn data deleted successfully",
+			content = @Content(schema = @Schema(implementation = String.class))
+	)
+	@ApiResponse(
+			responseCode = "404",
+			description = "GateIn record not found for deletion",
+			content = @Content(schema = @Schema(implementation = String.class))
+	)
+	public String deleteGateInData(@PathVariable Long id) {
+		try {
+			gateInService.deleteGateIn(id);
+			return "GateIn deleted successfully!";
+		} catch (Exception e) {
+			log.error("Error deleting GateIn data for ID {}: ", id, e);
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+					"Error deleting GateIn data for ID ", e);
+		}
+	}
 }

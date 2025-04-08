@@ -141,7 +141,8 @@ public class ContainerServiceImplTest {
 
 	@Test
 	public void testGetContainerById_Found() {
-		container = new Container();
+		Container container = new Container();
+		container.setId(1L);
 		container.setContainerId("C123");
 		container.setVendorName("Vendor");
 		container.setSize(size);
@@ -152,21 +153,21 @@ public class ContainerServiceImplTest {
 		container.setGrossWeight(1000.0);
 		container.setTireWeight(50.0);
 		container.setCha("CHA123");
-		when(containerRepository.findByContainerId(anyString())).thenReturn(Optional.of(container));
-
-		Optional<ContainerDTO> result = containerService.getContainerById("C123");
-
+		when(containerRepository.findById(anyLong())).thenReturn(Optional.of(container));
+		Optional<ContainerDTO> result = containerService.getContainerById(1L);
 		assertTrue(result.isPresent());
 		assertEquals("C123", result.get().getContainerId());
+		assertEquals(1L, result.get().getId());
 	}
 
 	@Test
 	public void testGetContainerById_NotFound() {
 		when(containerRepository.findByContainerId(anyString())).thenReturn(Optional.empty());
 
-		Optional<ContainerDTO> result = containerService.getContainerById("C123");
+		Optional<ContainerDTO> result = containerService.getContainerById(1L);
 
 		assertFalse(result.isPresent());
 	}
+
 
 }

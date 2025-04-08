@@ -12,5 +12,7 @@ public interface GateOutService {
 	public String saveGateOutData(GateOutDTO gateOutDTO);
 	public GateOutDTO getGateOutById(Long id);
 	public List<GateOutDTO> getAllGateOuts();
+	public String deleteGateOut(Long id);
+	public String updateGateOut(Long id, GateOutDTO gateOutDTO);
 
 }

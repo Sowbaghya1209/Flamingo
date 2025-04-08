@@ -57,6 +57,7 @@ public class ContainerServiceImpl implements ContainerService {
 	public List<ContainerDTO> getAllContainers() {
 		return containerRepository.findAll().stream().map(container -> {
 			return ContainerDTO.builder()
+					.id(container.getId())
 				.containerId(container.getContainerId())
 				.vendorName(container.getVendorName())
 				.constructionMaterial(container.getConstructionMaterial().getMaterial())
@@ -75,10 +76,11 @@ public class ContainerServiceImpl implements ContainerService {
 		}).collect(Collectors.toList());
 	}
 
-	public Optional<ContainerDTO> getContainerById(String id) {
+	public Optional<ContainerDTO> getContainerById(Long id) {
 
-		Optional<Container> container = containerRepository.findByContainerId(id);
+		Optional<Container> container = containerRepository.findById(id);
 		return container.map(value -> ContainerDTO.builder()
+				.id(value.getId())
 			.containerId(value.getContainerId())
 			.vendorName(value.getVendorName())
 			.constructionMaterial(value.getConstructionMaterial().getMaterial())
