@@ -18,6 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/V1/user")
 @RequiredArgsConstructor
+@CrossOrigin
 public class EditProfileController {
 
 	private final EditProfileService editProfileService;

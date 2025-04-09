@@ -19,6 +19,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/V1/containers")
 @RequiredArgsConstructor
+@CrossOrigin
 public class AddContainerController {
 
 	private final ContainerService containerService;

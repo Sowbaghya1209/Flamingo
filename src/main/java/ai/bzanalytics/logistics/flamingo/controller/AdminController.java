@@ -20,6 +20,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/V1/admin")
 @RequiredArgsConstructor
+@CrossOrigin
 public class AdminController {
 
 	private final AdminService adminService;

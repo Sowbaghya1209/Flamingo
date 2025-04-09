@@ -19,6 +19,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/V1/roles")
 @RequiredArgsConstructor
+@CrossOrigin
 public class RolePermissionController {
 
 	private final RolePermissionService roleService;

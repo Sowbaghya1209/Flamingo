@@ -25,6 +25,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/V1/")
 @RequiredArgsConstructor
+@CrossOrigin
 public class ContainerController {
 
 	private final TrailerMovementService trailerMovementService;

@@ -23,6 +23,7 @@ import java.util.List;
 @RequestMapping("/api/V1/container/setting")
 @Tag(name = "ContainerSettings-v1", description = "Container Settings Operations")
 @RequiredArgsConstructor
+@CrossOrigin
 public class ContainerSettingsController {
 
 	private final ContainerSettingsService containerService;

@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 @Data
@@ -22,6 +23,7 @@ public class GateOutDTO {
 
 	private String voyageNumber;
 
+	@JsonFormat(pattern = "dd-MM-yyyy")
 	private LocalDate gateOutDate;
 
 	private String stuffing;
@@ -34,7 +36,8 @@ public class GateOutDTO {
 
 	private String bookingNo;
 
-	private String doValidity;
+	@JsonFormat(pattern = "dd-MM-yyyy")
+	private LocalDate doValidity;
 
 	private String shipperReleaseNo;
 
@@ -46,7 +49,7 @@ public class GateOutDTO {
 
 	private String driverContact;
 
-	private String outTime;
+	private LocalTime outTime;
 
 	private String movement;
 

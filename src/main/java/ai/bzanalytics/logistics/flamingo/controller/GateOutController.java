@@ -20,6 +20,7 @@ import java.util.List;
 @RequestMapping("/api/V1/gateout")
 @Tag(name = "GateOut-v1", description = "GateOut Operations")
 @RequiredArgsConstructor
+@CrossOrigin
 public class GateOutController {
 
 	private final GateOutService gateOutService;

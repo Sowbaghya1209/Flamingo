@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 @Entity
@@ -40,7 +41,7 @@ public class GateOut {
 
 	private String bookingNo;
 
-	private String doValidity;
+	private LocalDate doValidity;
 
 	private String shipperReleaseNo;
 
@@ -52,7 +53,7 @@ public class GateOut {
 
 	private String driverContact;
 
-	private String outTime;
+	private LocalTime outTime;
 
 	private String movement;
 

@@ -19,6 +19,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/V1/bookings")
 @RequiredArgsConstructor
+@CrossOrigin
 public class BookingMasterController {
 
 	private final BookingMasterService bookingMasterService;

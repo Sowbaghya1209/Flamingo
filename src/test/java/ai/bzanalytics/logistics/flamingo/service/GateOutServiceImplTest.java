@@ -14,6 +14,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.*;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -58,13 +59,13 @@ class GateOutServiceImplTest {
 			.status("Status1")
 			.outPass("OutPass1")
 			.bookingNo("BookingNo1")
-			.doValidity("Valid")
+			.doValidity(LocalDate.now())
 			.shipperReleaseNo("ShipperRelease1")
 			.transporter("Transporter1")
 			.trailerNo("Trailer123")
 			.driverName("Driver A")
 			.driverContact("1234567890")
-			.outTime("10:00 AM")
+			.outTime(LocalTime.now())
 			.movement("Movement A")
 			.remark("Remark A")
 			.leasingReleaseNo("LeasingRelease1")

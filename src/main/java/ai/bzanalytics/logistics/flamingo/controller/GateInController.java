@@ -21,6 +21,7 @@ import java.util.List;
 @RequestMapping("/api/V1/gatein")
 @Tag(name = "GateIn-v1", description = "GateIn Operations")
 @RequiredArgsConstructor
+@CrossOrigin
 public class GateInController {
 
 	private final GateInService gateInService;

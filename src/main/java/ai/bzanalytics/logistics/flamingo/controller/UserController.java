@@ -23,6 +23,7 @@ import java.util.UUID;
 @RequestMapping("/api/V1/account")
 @Tag(name = "User-v1", description = "User Operations")
 @RequiredArgsConstructor
+@CrossOrigin
 public class UserController {
 
 	private final AccountService accountService;
