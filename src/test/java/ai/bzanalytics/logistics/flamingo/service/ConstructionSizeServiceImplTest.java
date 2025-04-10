@@ -5,6 +5,7 @@ import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
 import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.ConstructionSize;
 import ai.bzanalytics.logistics.flamingo.model.Container;
+import ai.bzanalytics.logistics.flamingo.repo.BookingMasterRepository;
 import ai.bzanalytics.logistics.flamingo.repo.ConstructionSizeRepository;
 import ai.bzanalytics.logistics.flamingo.repo.ContainerRepository;
 import org.junit.jupiter.api.Test;
@@ -35,6 +36,9 @@ public class ConstructionSizeServiceImplTest {
 
 	@InjectMocks
 	private ConstructionSizeServiceImpl constructionSizeService;
+
+	@Mock
+	private BookingMasterRepository bookingMasterRepository;
 
 	@Test
 	public void testSaveConstructionSize_Success() {
@@ -145,6 +149,7 @@ public class ConstructionSizeServiceImplTest {
 		constructionSize.setSize("Large");
 		when(constructionSizeRepository.findById(1L)).thenReturn(Optional.of(constructionSize));
 		when(containerRepository.findBySize(constructionSize)).thenReturn(new ArrayList<>());
+		when(bookingMasterRepository.findAll()).thenReturn(new ArrayList<>());
 		String result = (String) constructionSizeService.deleteConstructionSizeById(1L);
 		assertEquals("Construction size deleted successfully!", result);
 		verify(constructionSizeRepository, times(1)).deleteById(1L);

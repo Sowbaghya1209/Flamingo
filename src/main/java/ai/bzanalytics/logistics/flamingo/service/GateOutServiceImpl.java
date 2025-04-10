@@ -23,6 +23,7 @@ public class GateOutServiceImpl implements GateOutService {
 	private final ContainerRepository containerRepository;
 
 	private final GateOutRepository gateOutRepository;
+	private final ContainerService containerService;
 
 	public String saveGateOutData(GateOutDTO gateOutDTO) {
 		List<Container> containers = new ArrayList<>();
@@ -77,14 +78,9 @@ public class GateOutServiceImpl implements GateOutService {
 
 	private GateOutDTO mapToGateOutDTO(GateOut gateOut) {
 
-		List<ContainerDTO> containerDTOList = new ArrayList<>();
-		for (Container container : gateOut.getContainerList()) {
-			ContainerDTO containerDTO = ContainerDTO.builder()
-					.containerId(container.getContainerId())
-					.build();
-
-			containerDTOList.add(containerDTO);
-		}
+		List<ContainerDTO> containerDTOList = gateOut.getContainerList().stream()
+				.map(containerService::mapToContainerDTO)
+				.collect(Collectors.toList());
 
 		return GateOutDTO.builder()
 				.id(gateOut.getId())

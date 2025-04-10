@@ -23,6 +23,9 @@ public class GateInServiceImpl implements GateInService {
 
 	private final ContainerRepository containerRepository;
 
+	private final ContainerService containerService;
+
+
 	public void saveGateIn(GateInDTO gateInDTO) {
 		List<Container> containers = new ArrayList<>();
 		for (ContainerDTO containerDTO : gateInDTO.getContainerDTOList()) {
@@ -81,14 +84,9 @@ public class GateInServiceImpl implements GateInService {
 	}
 	private GateInDTO mapToGateInDTO(GateIn gateIn) {
 
-		List<ContainerDTO> containerDTOList = new ArrayList<>();
-		for (Container container : gateIn.getContainerList()) {
-			ContainerDTO containerDTO = ContainerDTO.builder()
-					.containerId(container.getContainerId())
-					.build();
-
-			containerDTOList.add(containerDTO);
-		}
+		List<ContainerDTO> containerDTOList = gateIn.getContainerList().stream()
+				.map(containerService::mapToContainerDTO)
+				.collect(Collectors.toList());
 		return GateInDTO.builder()
 				.id(gateIn.getId())
 				.vesselName(gateIn.getVesselName())

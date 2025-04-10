@@ -55,47 +55,19 @@ public class ContainerServiceImpl implements ContainerService {
 	}
 
 	public List<ContainerDTO> getAllContainers() {
-		return containerRepository.findAll().stream().map(container -> {
-			return ContainerDTO.builder()
-					.id(container.getId())
-				.containerId(container.getContainerId())
-				.vendorName(container.getVendorName())
-				.constructionMaterial(container.getConstructionMaterial().getMaterial())
-				.cscDetail(container.getCscDetail())
-				.size(container.getSize().getSize())
-				.manufacturedDate(container.getManufacturedDate())
-				.damageType(container.getDamageType().getDamageType())
-				.status(container.getStatus().getStatus())
-				.suitableCargo(container.getSuitableCargo())
-				.tireWeight(container.getTireWeight())
-				.grossWeight(container.getGrossWeight())
-				.cha(container.getCha())
-				.grade(container.getGrade().getContainerGrade())
-				.damageType(container.getDamageType().getDamageType())
-				.build();
-		}).collect(Collectors.toList());
+
+		return containerRepository.findAll().stream()
+				.map(this::mapToContainerDTO)
+				.collect(Collectors.toList());
+
 	}
 
 	public Optional<ContainerDTO> getContainerById(Long id) {
 
 		Optional<Container> container = containerRepository.findById(id);
-		return container.map(value -> ContainerDTO.builder()
-				.id(value.getId())
-			.containerId(value.getContainerId())
-			.vendorName(value.getVendorName())
-			.constructionMaterial(value.getConstructionMaterial().getMaterial())
-			.cscDetail(value.getCscDetail())
-			.size(value.getSize().getSize())
-			.manufacturedDate(value.getManufacturedDate())
-			.damageType(value.getDamageType().getDamageType())
-			.status(value.getStatus().getStatus())
-			.suitableCargo(value.getSuitableCargo())
-			.tireWeight(value.getTireWeight())
-			.grossWeight(value.getGrossWeight())
-			.cha(value.getCha())
-			.grade(value.getGrade().getContainerGrade())
-			.damageType(value.getDamageType().getDamageType())
-			.build());
+
+		return container.map(this::mapToContainerDTO);
+
 	}
 
 	public ContainerDTO mapToContainerDTO(Container container) {
@@ -230,30 +202,17 @@ public class ContainerServiceImpl implements ContainerService {
 	}
 
 	public List<ContainerDTO> searchContainersById(String searchQuery) {
-		System.out.println(searchQuery+" searchQuery");
+		System.out.println(searchQuery + " searchQuery");
 		List<Container> containers = containerRepository.findByContainerIdLikeSubstring(searchQuery + "%");
 
 		if (containers.isEmpty()) {
 			throw new NotFoundException("No containers found matching the search criteria.");
 		}
 
-		return containers.stream().map(container -> ContainerDTO.builder()
-						.id(container.getId())
-						.containerId(container.getContainerId())
-						.vendorName(container.getVendorName())
-						.constructionMaterial(container.getConstructionMaterial().getMaterial())
-						.cscDetail(container.getCscDetail())
-						.size(container.getSize().getSize())
-						.manufacturedDate(container.getManufacturedDate())
-						.damageType(container.getDamageType().getDamageType())
-						.status(container.getStatus().getStatus())
-						.suitableCargo(container.getSuitableCargo())
-						.tireWeight(container.getTireWeight())
-						.grossWeight(container.getGrossWeight())
-						.cha(container.getCha())
-						.grade(container.getGrade().getContainerGrade())
-						.build())
+		return containers.stream()
+				.map(this::mapToContainerDTO)
 				.collect(Collectors.toList());
 	}
 
-}
+
+	}
