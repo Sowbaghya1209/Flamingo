@@ -2,6 +2,7 @@ package ai.bzanalytics.logistics.flamingo.controller;
 
 import ai.bzanalytics.logistics.flamingo.configuration.SwaggerErrorResponses;
 import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
+import ai.bzanalytics.logistics.flamingo.dto.ContainerMovementDto;
 import ai.bzanalytics.logistics.flamingo.service.ContainerService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Map;
 
 @Tag(name = "Container-v1", description = "Operations related to containers")
 @RestController
@@ -174,6 +176,51 @@ public class AddContainerController {
 					"Error searching container: " + e.getMessage(), e);
 		}
 	}
+
+	@GetMapping("/summary")
+	@Operation(
+			summary = "Get Container Summary",
+			description = "Returns total number of containers, number of available containers, and number of containers in transit."
+	)
+	@SwaggerErrorResponses
+	@ApiResponse(
+			responseCode = "200",
+			description = "Container summary fetched successfully",
+			content = @Content(schema = @Schema(implementation = Map.class))
+	)
+	public Object getContainerSummary() {
+		try {
+			return containerService.getContainerStats();
+		} catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to fetch container summary: " + e.getMessage(), e);
+		}
+	}
+	@GetMapping("/movements")
+	@Operation(
+			summary = "Get Container Movement Details",
+			description = "Fetch movement details of all containers."
+	)
+	@SwaggerErrorResponses
+	@ApiResponse(
+			responseCode = "200",
+			description = "Container movement details retrieved successfully",
+			content = @Content(schema = @Schema(implementation = ContainerMovementDto.class))
+	)
+	@ApiResponse(
+			responseCode = "500",
+			description = "Internal server error",
+			content = @Content(schema = @Schema(implementation = String.class))
+	)
+	public List<ContainerMovementDto> getContainerMovements() {
+		try {
+			return containerService.getContainerMovements();
+		} catch (Exception e) {
+			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+					"Error retrieving container movements: " + e.getMessage(), e);
+		}
+	}
+
+
 }
 
 

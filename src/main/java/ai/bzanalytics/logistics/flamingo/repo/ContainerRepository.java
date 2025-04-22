@@ -26,5 +26,17 @@ public interface ContainerRepository extends JpaRepository<Container, Long> {
 
 	@Query("SELECT c FROM Container c WHERE LOWER(c.containerId) LIKE LOWER(CONCAT('%', :searchQuery, '%'))")
 	List<Container> findByContainerIdLikeSubstring(@Param("searchQuery") String searchQuery);
-}
+
+
+		@Query("SELECT COUNT(c) FROM Container c")
+		long getTotalContainers();
+
+		@Query("SELECT c FROM Container c WHERE c.id NOT IN (SELECT cont.id FROM Gate g JOIN g.containerList cont)")
+		List<Container> findAvailableContainers();
+
+		@Query("SELECT DISTINCT cont FROM Gate g JOIN g.containerList cont")
+		List<Container> findInTransitContainers();
+	}
+
+
 

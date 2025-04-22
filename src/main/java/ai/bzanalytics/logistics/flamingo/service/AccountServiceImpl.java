@@ -11,10 +11,7 @@ import ai.bzanalytics.logistics.flamingo.utils.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.Map;
-import java.util.Objects;
-import java.util.Random;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -119,9 +116,7 @@ public class AccountServiceImpl implements AccountService {
 			throw new NotFoundException("Error: User not found.");
 		}
 
-
 		Object registrationStatus = checkRegistrationSteps(user.getUserId());
-
 
 		if (!user.getStatus().getName().equals("VERIFIED")) {
 			String generatedOtp = generateOtp();
@@ -130,22 +125,27 @@ public class AccountServiceImpl implements AccountService {
 			return Map.of("message", "OTP verification is pending. Please verify your email.", "step2", false);
 		}
 
-
-		if (user.getOrganizationDetails() == null) {
-			return Map.of("message", "Organization details pending.", "step2", false);
-		}
-
-
-		if (user.getOrganizationDetails().getBillingInfo() == null && user.getOrganizationDetails().getBillingAddressInfo() == null) {
-			return Map.of("message", "Billing details pending.", "step2", false);
-		}
-
 		if (registrationStatus instanceof Map && ((Map) registrationStatus).containsKey("message")) {
-			String accessToken = jwtUtil.generateJwtToken(login.getEmail(),
-					Map.of("userId", user.getUserId().toString(), "orgId", user.getOrganizationDetails().getId().toString()));
-			return Map.of("message", "User logged in successfully.", "accessToken", accessToken, "email", user.getEmail(),"OrganizationId",user.getOrganizationDetails().getId());
-		}
+			Map<String, String> claims = new HashMap<>();
+			claims.put("userId", user.getUserId().toString());
 
+			if (user.getOrganizationDetails() != null && user.getOrganizationDetails().getId() != null) {
+				claims.put("orgId", user.getOrganizationDetails().getId().toString());
+			}
+
+			String accessToken = jwtUtil.generateJwtToken(login.getEmail(), claims);
+
+			Map<String, Object> response = new HashMap<>();
+			response.put("message", "User logged in successfully.");
+			response.put("accessToken", accessToken);
+			response.put("email", user.getEmail());
+
+			if (user.getOrganizationDetails() != null && user.getOrganizationDetails().getId() != null) {
+				response.put("OrganizationId", user.getOrganizationDetails().getId());
+			}
+
+			return response;
+		}
 
 		return Map.of("message", "User already registered");
 	}
@@ -209,24 +209,14 @@ public class AccountServiceImpl implements AccountService {
 		boolean isStep1Complete = user.getEmail() != null && user.getPassword() != null;
 
 		boolean isStep2Complete = user.getStatus().getName().equals("VERIFIED");
-		boolean isStep3Complete = user.getOrganizationDetails() != null;
-		boolean isStep4Complete = user.getOrganizationDetails() != null && user.getOrganizationDetails().getBillingInfo() != null
-				&& user.getOrganizationDetails().getBillingAddressInfo() !=null;
 
-		if (isStep1Complete && isStep2Complete && isStep3Complete && isStep4Complete) {
+
+		if (isStep1Complete && isStep2Complete ) {
 			return Map.of("message", "Registration completed successfully.");
 		}
 
 		if (!isStep2Complete) {
 			return Map.of("message", "OTP verification pending. Please verify your email.", "step2", false);
-		}
-
-		if (!isStep3Complete) {
-			return Map.of("message", "Organization details pending.", "step3", false);
-		}
-
-		if (!isStep4Complete) {
-			return Map.of("message", "Billing details pending.", "step4", false);
 		}
 
 		return Map.of("message", "Registration is incomplete.");

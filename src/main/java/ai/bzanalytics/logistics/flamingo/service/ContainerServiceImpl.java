@@ -1,17 +1,20 @@
 package ai.bzanalytics.logistics.flamingo.service;
 
 import ai.bzanalytics.logistics.flamingo.dto.ContainerDTO;
+import ai.bzanalytics.logistics.flamingo.dto.ContainerMovementDto;
 import ai.bzanalytics.logistics.flamingo.exceptions.NotFoundException;
 import ai.bzanalytics.logistics.flamingo.model.*;
 import ai.bzanalytics.logistics.flamingo.repo.*;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,9 +33,7 @@ public class ContainerServiceImpl implements ContainerService {
 
 	private final ContainerRepository containerRepository;
 
-	private final GateInRepository gateInRepository;
-
-	private final GateOutRepository gateOutRepository;
+	private final GateRepository gateRepository;
 
 	public String addContainer(ContainerDTO containerDTO) {
 		ConstructionSize size = sizeRepository.findBySize(containerDTO.getSize())
@@ -131,13 +132,11 @@ public class ContainerServiceImpl implements ContainerService {
 		Optional<Container> containerOptional = containerRepository.findById(containerId);
 		if (containerOptional.isPresent()) {
 			Container container = containerOptional.get();
-			List<GateIn> gateInList = gateInRepository.findAll();
-			List<GateOut> gateOutList = gateOutRepository.findAll();
-			boolean isAssociatedWithGateIn = gateInList.stream()
-					.anyMatch(gateIn -> gateIn.getContainerList().contains(container));
-			boolean isAssociatedWithGateOut = gateOutList.stream()
-					.anyMatch(gateOut -> gateOut.getContainerList().contains(container));
-			if (isAssociatedWithGateIn || isAssociatedWithGateOut) {
+			List<Gate> gateList = gateRepository.findAll();
+			boolean isAssociatedWithGate = gateList.stream()
+					.anyMatch(gate -> gate.getContainerList().contains(container));
+
+			if (isAssociatedWithGate) {
 				throw new NotFoundException("Container is associated with a GateIn or GateOut and cannot be deleted.");
 			}
 
@@ -155,16 +154,12 @@ public class ContainerServiceImpl implements ContainerService {
 	public String updateContainer(Long containerId, ContainerDTO containerDTO) {
 		Container existingContainer = containerRepository.findById(containerId)
 				.orElseThrow(() -> new NotFoundException("Container not found"));
-		List<GateIn> gateInList = gateInRepository.findAll();
-		List<GateOut> gateOutList = gateOutRepository.findAll();
+		List<Gate> gateList = gateRepository.findAll();
 
-		boolean isAssociatedWithGateIn = gateInList.stream()
+		boolean isAssociatedWithGate = gateList.stream()
 				.anyMatch(gateIn -> gateIn.getContainerList().contains(existingContainer));
 
-		boolean isAssociatedWithGateOut = gateOutList.stream()
-				.anyMatch(gateOut -> gateOut.getContainerList().contains(existingContainer));
-
-		if (isAssociatedWithGateIn || isAssociatedWithGateOut) {
+		if (isAssociatedWithGate) {
 			throw new NotFoundException("Container is associated with a GateIn or GateOut and cannot be updated.");
 		}
 
@@ -214,5 +209,38 @@ public class ContainerServiceImpl implements ContainerService {
 				.collect(Collectors.toList());
 	}
 
+	public Map<String, Object> getContainerStats() {
+		long totalContainers = containerRepository.getTotalContainers();
+		List<Container> available = containerRepository.findAvailableContainers();
+		List<Container> inTransit = containerRepository.findInTransitContainers();
+
+		return Map.of(
+				"totalContainers", totalContainers,
+				"availableContainers", available.size(),
+				"containersInTransit", inTransit.size()
+		);
+	}
+	public List<ContainerMovementDto> getContainerMovements() {
+		List<Gate> gates = gateRepository.findAll();
+		LocalDate today = LocalDate.now();
+		AtomicLong counter = new AtomicLong(1);
+		return gates.stream()
+				.flatMap(gate -> gate.getContainerList().stream().map(container -> {
+					ContainerMovementDto dto = new ContainerMovementDto();
+					dto.setId(counter.getAndIncrement());
+					dto.setContainerId(container.getContainerId());
+					dto.setVendor(container.getVendorName());
+					dto.setStartDate(gate.getGateInDate());
+					dto.setEndDate(gate.getGateOutDate());
+
+					if (gate.getGateOutDate() != null && gate.getGateOutDate().isBefore(today)) {
+						dto.setStatus("arrived");
+					} else {
+						dto.setStatus("in transit");
+					}
+					return dto;
+				}))
+				.collect(Collectors.toList());
+	}
 
 	}
